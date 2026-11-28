@@ -228,7 +228,7 @@
   "Compared to animal baseline": "पशु के सामान्य स्तर से तुलना",
   "Daily milk yield": "दैनिक दूध उत्पादन",
   "Reference:": "संदर्भ:",
-  "Milk turbidity": "दूध की धुंधलापन",
+  "Milk turbidity": "दूध का धुंधलापन",
   "Does not indicate SCC count": "यह SCC संख्या नहीं बताता",
   "DAILY TRENDS": "दैनिक रुझान",
   "Health indicators": "स्वास्थ्य संकेतक",
@@ -343,5 +343,15 @@
   "24h": "24 घंटे",
   "7d": "7 दिन",
   "30d": "30 दिन",
-  "90d": "90 दिन"
+  "90d": "90 दिन",
+  "has been added. Health risk is unavailable until sufficient baseline measurements are collected.": "जोड़ दिया गया है। पर्याप्त सामान्य माप मिलने तक स्वास्थ्य जोखिम उपलब्ध नहीं है।",
+  "is registered": "पंजीकृत है",
+  "Demo currently includes only a representative 24-hour trend;": "डेमो में केवल 24 घंटे का उदाहरण रुझान है;",
+  "history is not available. Live mode requires stored records.": "का इतिहास उपलब्ध नहीं है। लाइव मोड के लिए संग्रहीत रिकॉर्ड आवश्यक हैं।",
+  "N/A": "उपलब्ध नहीं",
+  "RFID": "RFID",
+  "E": "कान",
+  "U": "थन",
+  "M": "दूध",
+  "R": "RFID"
 }
