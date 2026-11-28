@@ -1,0 +1,37 @@
+name: Build 600 auditable risk-regression fixture commits
+
+on:
+  push:
+    paths:
+      - '.github/workflows/seed-regression-history.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fixture-history:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Configure regression history author
+        run: |
+          git config user.name 'DairySense Regression Bot'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - name: Add deterministic risk regression case per commit
+        run: python3 backend/scripts/seed_regression_history.py
+      - name: Push verified fixture history
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          paths=Path('backend/tests/fixtures/risk_scenarios.jsonl').read_text().splitlines()
+          assert len(paths)==600
+          assert len(set(json.loads(line)['id'] for line in paths))==600
+          PY
+          git push origin HEAD:main
