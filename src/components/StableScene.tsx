@@ -3,7 +3,8 @@ import {Canvas,useFrame,useThree} from '@react-three/fiber';
 import {Html,OrbitControls,ContactShadows,useGLTF,useAnimations} from '@react-three/drei';
 import {Component,Suspense,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
-import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js';
+// Drei's GLTFLoader is from three-stdlib; use its matching KTX2Loader type.
+import {KTX2Loader} from 'three-stdlib';
 import * as THREE from 'three';
 import {Animal,status,statusLabel} from '@/lib/data';
 
