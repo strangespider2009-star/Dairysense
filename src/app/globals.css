@@ -69,3 +69,17 @@ body{background:radial-gradient(ellipse at 75% 0%,#283c30 0%,#111b17 52%);font-s
 @media(max-width:760px){.grass-navigation{top:72px;width:min(190px,calc(100vw - 24px));max-height:calc(100dvh - 84px);gap:2px}.grass-choice{height:70px;min-height:70px;flex-basis:70px}.grass-choice-label{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.grass-navigation,.grass-choice,.grass-art,.menu-bars i{transition:none!important;transition-delay:0s!important}}
 @media print{.grass-navigation,.topbar,.hero,.primary-button,.secondary-button,.tabbar,.page-footer{display:none!important}}
+
+
+/* Landing scene is the entire workspace, not a framed marketing card. */
+.content.farm-landing{max-width:none;width:100%;padding:0;margin:0;min-height:calc(100dvh - 76px)}
+.farm-landing .hero{width:100%;height:calc(100dvh - 76px);min-height:400px;margin:0;border:0;border-radius:0;box-shadow:none;background:#26352a}
+.farm-landing .hero-world{filter:none}
+.farm-landing .hero-actions{position:absolute;z-index:4;bottom:clamp(24px,6vh,60px);left:50%;transform:translateX(-50%);margin:0;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px)}
+.farm-landing .hero-actions .primary-button,.farm-landing .hero-actions .secondary-button{white-space:normal;text-align:center;box-shadow:0 5px 25px #0b180f90}
+.farm-landing .hero-actions .secondary-button{background:#18271ce8;backdrop-filter:blur(12px)}
+.farm-landing .backend-warning{position:absolute;z-index:5;top:86px;left:12px;right:12px}
+@media(max-width:760px){.content.farm-landing{min-height:calc(100dvh - 65px)}.farm-landing .hero{height:calc(100dvh - 65px);min-height:350px}.farm-landing .hero-actions{gap:8px;flex-wrap:wrap}.farm-landing .hero-actions button{font-size:12px;padding:12px 14px}}
+html[lang=hi] body,html[lang=hi] h1,html[lang=hi] h2,html[lang=hi] h3,html[lang=hi] .grass-choice-label{font-family:'Noto Sans Devanagari','Mangal',Arial,sans-serif;letter-spacing:normal}
+html[lang=hi] .language-btn{display:inline-flex}
+@media(max-width:760px){.language-btn{display:inline-flex!important;padding:0 3px;gap:3px}.language-btn svg{width:14px}.language-btn span{font-size:9px}}
