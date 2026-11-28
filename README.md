@@ -84,9 +84,18 @@ The `--demo` flag generates synthetic example readings; omitting it sends heartb
 
 ## Safety and production gaps
 
-This is a preview—not a clinically validated mastitis diagnostic or medical decision system. Sample risk scores are provisional, not probabilities. Thermal mode is an illustrative visual overlay, **not measured full-body thermal data**. The cattle meshes are procedural placeholders, not licensed realistic GLB models. Replace them with approved GLTF/GLB assets in `src/components/StableScene.tsx`.
+This is a preview—not a clinically validated mastitis diagnostic or medical decision system. Sample risk scores are provisional, not probabilities. Thermal mode is an illustrative visual overlay, **not measured full-body thermal data**. The cattle scene uses licensed CC0 textured GLB assets when available, with procedural fallback geometry. The detailed model represents generic dairy cattle, not a validated individual or breed-specific anatomical scan. Buffaloes use the fallback mesh; thermal colors and sensor hotspot positions are illustrative.
 
 **Do not expose the backend publicly as-is.** It does not yet implement farmer/vet/admin login, per-farm authorization, audited SCC persistence, rate limiting, device-level MQTT ACLs, production monitoring, or validated ML inference. HTTP device endpoints use a server-side API key. The sample MQTT broker allows anonymous connections **only for localhost development**. Add authentication, permissions, HTTPS/WSS, broker TLS, backup strategy, and security tests before production usage.
+
+## 3D models and navigation refresh
+
+- The three-line menu at the top-left reveals the grass-inspired navigation drawer on desktop and mobile. Press Escape, select an item, or click outside to close it.
+- The updated palette uses forest, sage, warm ivory, and muted straw tones. Reduced-motion preferences are honored for navigation transitions.
+- `npm run assets:models` downloads the pinned CC0 GLB models to `public/models/`. This runs automatically before development and production builds. Asset download failures do not block the deployment; the 3D viewer falls back to simplified selectable models.
+- Standing dairy cow, high and medium detail: [Tevy Dairy Cow v2](https://tevy.dev/models/dairy-cow), CC0 1.0. Stable animals use a lighter version with idle animation; the digital twin uses the high-detail version.
+- Resting dairy cow: [Innerscene Dairy cow lying down](https://www.innerscene.com/tools/library/3d-parts/dairy-cow-lying-down-17c03fd3), CC0 1.0.
+- These models are generic visual assets. Breed appearance, resting posture and sensor markers are illustrative and do not represent verified live animal observations.
 
 ## Validation
 
