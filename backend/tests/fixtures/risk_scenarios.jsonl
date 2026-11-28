@@ -1,1 +1,2 @@
 {"id":1,"ear":36.78,"udder":36.64,"milk":8.3,"baseline_udder":36.9,"baseline_milk":12.5,"turbidity":8.65,"activity":"reduced","expected_score":50}
+{"id":2,"ear":36.86,"udder":36.78,"milk":8.6,"baseline_udder":37.0,"baseline_milk":13.0,"turbidity":9.3,"activity":"restless","expected_score":50}
