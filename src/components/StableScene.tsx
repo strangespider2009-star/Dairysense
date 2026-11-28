@@ -39,8 +39,16 @@ function Stall({animals,onSelect}:{animals:Animal[];onSelect:(a:Animal)=>void}){
   <ContactShadows position={[0,.002,0]} opacity={.35} blur={2.5} scale={26} far={8}/>
  </>;
 }
-export default function StableScene({animals,onSelect,focus=0}:{animals:Animal[];onSelect:(a:Animal)=>void;focus?:number}){
- return <Canvas shadows dpr={[1,1.7]} camera={{position:[0,4.6,13-focus*5],fov:47}} gl={{alpha:false,antialias:true}} fallback={<p>WebGL unavailable. Use the cattle list to select an animal.</p>}><Stall animals={animals} onSelect={onSelect}/><OrbitControls enablePan={false} maxPolarAngle={Math.PI/2.2} minPolarAngle={.7} minDistance={4} maxDistance={17} target={[0,1,0]} enableDamping/></Canvas>;
+function EntranceCamera({focus}:{focus:number}){
+ useFrame(({camera,pointer})=>{
+   const target=new THREE.Vector3(pointer.x*.35,4.3+pointer.y*.18,13-Math.min(1,Math.max(0,focus))*5);
+   camera.position.lerp(target,.045);
+   camera.lookAt(pointer.x*.12,1.1,0);
+ });
+ return null;
+}
+export default function StableScene({animals,onSelect,focus=0,cinematic=false}:{animals:Animal[];onSelect:(a:Animal)=>void;focus?:number;cinematic?:boolean}){
+ return <Canvas shadows dpr={[1,1.7]} camera={{position:[0,4.6,13-focus*5],fov:47}} gl={{alpha:false,antialias:true}} fallback={<p>WebGL unavailable. Use the cattle list to select an animal.</p>}><Stall animals={animals} onSelect={onSelect}/>{cinematic&&<EntranceCamera focus={focus}/>}<OrbitControls enabled={!cinematic} enablePan={false} maxPolarAngle={Math.PI/2.2} minPolarAngle={.7} minDistance={4} maxDistance={17} target={[0,1,0]} enableDamping/></Canvas>;
 }
 export function TwinScene({animal,hotspot,onHotspot,thermal}:{animal:Animal;hotspot:string|null;onHotspot:(h:string)=>void;thermal:boolean}){
  const points:[string,[number,number,number],string][]=[['Ear',[.8,.85,.32],animal.ear==null?'Unavailable':`${animal.ear}°C`],['Udder',[.18,-.43,.25],animal.udder==null?'Unavailable':`${animal.udder}°C`],['RFID',[.91,.85,.48],animal.rfid],['Milk',[-.1,-.57,.2],`${animal.milk} L`]];
