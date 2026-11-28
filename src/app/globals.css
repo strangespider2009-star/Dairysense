@@ -53,9 +53,9 @@ body{background:radial-gradient(ellipse at 75% 0%,#283c30 0%,#111b17 52%);font-s
 @media print{}
 
 /* Floating botanical navigation: no drawer, panel, scrim or layout shift. */
-.grass-navigation{position:fixed;z-index:45;top:86px;left:clamp(12px,3vw,40px);width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 100px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;overflow-y:auto;overscroll-behavior:contain;background:transparent;border:0;box-shadow:none;pointer-events:none;visibility:hidden;transition:visibility .42s;scrollbar-width:thin}
+.grass-navigation{position:fixed;z-index:45;top:86px;left:clamp(12px,3vw,40px);width:min(210px,calc(100vw - 24px));max-height:calc(100dvh - 100px);display:flex;flex-direction:column;align-items:stretch;gap:2px;overflow-y:auto;overscroll-behavior:contain;background:transparent;border:0;box-shadow:none;pointer-events:none;visibility:hidden;transition:visibility .42s;scrollbar-width:thin}
 .grass-navigation.is-open{visibility:visible;pointer-events:auto}
-.grass-choice{position:relative;isolation:isolate;width:100%;height:112px;display:grid;place-items:center;padding:25px 7px 0;border:0;background:none;color:#fffbed;cursor:pointer;opacity:0;transform:translate(-24px,-16px) scale(.78);transform-origin:10% 0%;transition:opacity .3s,transform .48s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.grass-choice{position:relative;isolation:isolate;width:100%;height:78px;min-height:78px;flex:0 0 78px;display:grid;place-items:center;padding:15px 7px 0;border:0;background:none;color:#fffbed;cursor:pointer;opacity:0;transform:translate(-24px,-16px) scale(.78);transform-origin:10% 0%;transition:opacity .3s,transform .48s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .grass-navigation.is-open .grass-choice{opacity:1;transform:translate(0,0) scale(1);transition-delay:calc(var(--grass-order,0)*35ms);pointer-events:auto}
 .grass-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;filter:drop-shadow(0 6px 5px #050b07c0);transition:transform .28s ease,filter .28s}
 .grass-choice-label{position:relative;max-width:92%;text-align:center;font-family:Manrope,sans-serif;font-size:clamp(12px,1.4vw,16px);font-weight:800;line-height:1.3;letter-spacing:-.15px;color:#fffbea;text-shadow:0 1px 2px #101a0a,0 2px 5px #0b1508,0 0 7px #10200b;background:radial-gradient(ellipse,#172713c7 15%,#17271399 47%,transparent 73%);padding:13px 12px;pointer-events:none}
@@ -66,6 +66,6 @@ body{background:radial-gradient(ellipse at 75% 0%,#283c30 0%,#111b17 52%);font-s
 .model-placeholder{max-width:155px;padding:9px 13px;border-radius:10px;background:#15261de8;border:1px solid #61785c;color:#f3efe3;font-size:11px;text-align:center;white-space:normal;cursor:pointer}
 .model-placeholder strong{display:block;font-size:12px;margin-bottom:3px}
 .model-placeholder small{color:#c0ccb9}
-@media(max-width:760px){.grass-navigation{top:72px;width:calc(100vw - 24px);max-height:calc(100dvh - 84px);grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 5px}.grass-choice{height:100px}.grass-choice-label{font-size:12px}}
+@media(max-width:760px){.grass-navigation{top:72px;width:min(190px,calc(100vw - 24px));max-height:calc(100dvh - 84px);gap:2px}.grass-choice{height:70px;min-height:70px;flex-basis:70px}.grass-choice-label{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.grass-navigation,.grass-choice,.grass-art,.menu-bars i{transition:none!important;transition-delay:0s!important}}
 @media print{.grass-navigation,.topbar,.hero,.primary-button,.secondary-button,.tabbar,.page-footer{display:none!important}}
