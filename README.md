@@ -47,6 +47,12 @@ curl -X POST http://localhost:8000/api/ingest/telemetry \
   -d '{"farm_id":"FARM-001","animal_id":"DS-COW-REGISTERED","rfid_uid":"982000123456789","timestamp":"2026-11-28T10:30:00Z","ear_temperature_c":37.4,"udder_temperature_c":38.9,"milk_yield_daily_l":10.8,"milk_turbidity_ntu":18}'
 ```
 
+## Deploy to Render (public demo)
+
+The root `render.yaml` defines a free Node.js web service in Singapore. In [Render](https://dashboard.render.com/), choose **New → Blueprint**, connect this GitHub repository, select branch `main` and Blueprint path `render.yaml`, then deploy. No additional environment variables are required for demo mode. Render will install dependencies, build Next.js, and bind the server to its assigned port. The actual public URL appears in the service dashboard after the deployment succeeds.
+
+The public deployment deliberately uses a non-resolving API address to prevent accidental connections to a local or unprotected gateway. Demo data remains browser-local. Do not deploy the prototype FastAPI service publicly until its authentication and authorization gaps are resolved. To connect a secured backend later, replace `NEXT_PUBLIC_DAIRYSENSE_API_URL` with its HTTPS endpoint and rebuild the frontend. Free services may sleep when inactive.
+
 ## MQTT with Raspberry Pi
 
 Optional topic architecture:
