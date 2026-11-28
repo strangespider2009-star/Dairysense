@@ -1,0 +1,101 @@
+# DairySense — Predictive Intelligence for Healthier Herds
+
+Interactive React/Next.js and Three.js dairy cattle digital twins with a Raspberry Pi-ready FastAPI/MQTT gateway. This is a **working engineering prototype**, not a veterinary diagnostic device.
+
+## Features
+
+- Immersive WebGL virtual cattle stable with individually selectable cows, orbit controls and a 2D registry fallback
+- Individual 3D digital twins with click-to-inspect ear, udder, milk and RFID hotspots
+- Risk screening, milk yield, thermal *illustration*, animal health trends, provisional anomalies and SCC lab-entry fields
+- Farm overview, search/filterable cattle registry, alerts, sensor management, CSV export and print-to-PDF
+- 5-stage RFID cattle registration wizard, including virtual RFID scans in demo mode
+- Clearly distinct **Demo** and **Live** data modes. Live mode does **not** replace missing data with simulation
+- Local FastAPI backend with database records, REST ingestion, WebSockets and optional MQTT bridge
+- Raspberry Pi publisher sample with offline SQLite queue and explicit `--demo` flag
+
+## Getting started
+
+Requires Node.js 20.9+ and Python 3.11+. To launch the frontend:
+
+```bash
+npm install
+npm run dev
+# Open http://localhost:3000
+```
+
+The app starts in **Demo mode**, preloaded with eight illustrated cattle profiles. Click any animal or select one from the list. Demo registrations are stored locally in the browser. All initial risk scores and data are illustrative.
+
+To run the local backend in another terminal:
+
+```bash
+cd backend
+python -m venv .venv
+# Activate .venv on your platform
+pip install -r requirements.txt
+export DATABASE_URL=sqlite:///./dairysense.db
+export DAIRYSENSE_DEVICE_API_KEY=choose-a-long-random-value
+uvicorn app.main:app --reload --port 8000
+```
+
+Configure `NEXT_PUBLIC_DAIRYSENSE_API_URL=http://localhost:8000` in `.env.local` at the frontend root, reload Next, and select **Settings → Live hardware**. The backend will initially have zero cattle; use **Add Cattle** to register one. Live data only appears after approved telemetry is ingested.
+
+Example HTTP telemetry request (replace animal ID, UID, timestamp and secret with actual values):
+
+```bash
+curl -X POST http://localhost:8000/api/ingest/telemetry \
+  -H "X-API-Key: $DAIRYSENSE_DEVICE_API_KEY" -H 'Content-Type: application/json' \
+  -d '{"farm_id":"FARM-001","animal_id":"DS-COW-REGISTERED","rfid_uid":"982000123456789","timestamp":"2026-11-28T10:30:00Z","ear_temperature_c":37.4,"udder_temperature_c":38.9,"milk_yield_daily_l":10.8,"milk_turbidity_ntu":18}'
+```
+
+## MQTT with Raspberry Pi
+
+Optional topic architecture:
+
+- `dairysense/farm01/cattle/DS-COW-001/telemetry`
+- `dairysense/farm01/rfid/scan`
+- `dairysense/farm01/gateway/status`
+
+Run Mosquitto locally (`docker compose up -d mqtt db`), set `MQTT_ENABLED=true` in backend and broker credentials, then run:
+
+```bash
+cd backend
+python scripts/pi_gateway.py --demo --once
+```
+
+The `--demo` flag generates synthetic example readings; omitting it sends heartbeats only until real sensor adapters are implemented. Provide correct `ANIMAL_ID` and `RFID_UID` of a registered animal, otherwise identity validation rejects the telemetry. On deployment, replace the demo broker settings with authenticated MQTT, ACLs, and TLS before connecting hardware.
+
+## Hardware mapping
+
+| Measurement | Hardware interface | Notes |
+|---|---|---|
+| Ear / udder surface temp | MLX90614 | Calibrate and capture animal-specific sampling location |
+| Thermal array | AMG8833 | Low-resolution array; not whole-body thermal photography |
+| Environment | DHT22 | Ambient °C and relative humidity |
+| Animal identity | ISO 11784/11785 compatible reader | Verify reader/ear tag standards and antenna |
+| Behaviour | ESP32-CAM | Future privacy-conscious activity classification |
+| Milk yield / quality | Validated flow / turbidity probes | Milk conductivity and pH optional, not assumed |
+| SCC | Verified laboratory / testing device | Never inferred directly from turbidity |
+
+## Safety and production gaps
+
+This is a preview—not a clinically validated mastitis diagnostic or medical decision system. Sample risk scores are provisional, not probabilities. Thermal mode is an illustrative visual overlay, **not measured full-body thermal data**. The cattle meshes are procedural placeholders, not licensed realistic GLB models. Replace them with approved GLTF/GLB assets in `src/components/StableScene.tsx`.
+
+**Do not expose the backend publicly as-is.** It does not yet implement farmer/vet/admin login, per-farm authorization, audited SCC persistence, rate limiting, device-level MQTT ACLs, production monitoring, or validated ML inference. HTTP device endpoints use a server-side API key. The sample MQTT broker allows anonymous connections **only for localhost development**. Add authentication, permissions, HTTPS/WSS, broker TLS, backup strategy, and security tests before production usage.
+
+## Validation
+
+```bash
+npm run typecheck
+npm run build
+cd backend && python -m pytest -q
+```
+
+## Structure
+
+- `src/app/`: Next.js App Router app shell and theme
+- `src/components/`: Dashboard, 3D stable and cattle digital twins
+- `src/lib/`: Typed data, risk labels and frontend demo/live state management
+- `backend/app/`: FastAPI, telemetry schemas, SQLAlchemy database, MQTT bridge, demo risk engine
+- `backend/scripts/pi_gateway.py`: Example MQTT publisher with buffering
+- `backend/tests/`: Backend validation tests
+- `docs/architecture.md`: Data flow, limitations and expansion roadmap
