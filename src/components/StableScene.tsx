@@ -1,8 +1,9 @@
 'use client';
-import {Canvas,useFrame} from '@react-three/fiber';
+import {Canvas,useFrame,useThree} from '@react-three/fiber';
 import {Html,OrbitControls,ContactShadows,useGLTF,useAnimations} from '@react-three/drei';
 import {Component,Suspense,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
+import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js';
 import * as THREE from 'three';
 import {Animal,status,statusLabel} from '@/lib/data';
 
@@ -13,9 +14,15 @@ class CowAssetBoundary extends Component<{fallback:ReactNode;children:ReactNode}
  static getDerivedStateFromError(){return {failed:true};}
  render(){return this.state.failed?this.props.fallback:this.props.children;}
 }
-function DetailedCow({compact,thermal,hover,resting}:{compact:boolean;thermal:boolean;hover:boolean;resting:boolean}){
- const url=compact?'/models/dairy-cow.glb':resting?'/models/dairy-cow-resting.glb':'/models/dairy-cow-stable.glb';
- const {scene,animations}=useGLTF(url);
+const textureDecoders=new WeakMap<THREE.WebGLRenderer,KTX2Loader>();
+function getTextureDecoder(gl:THREE.WebGLRenderer){
+ let decoder=textureDecoders.get(gl);
+ if(!decoder){decoder=new KTX2Loader().setTranscoderPath('/basis/').detectSupport(gl);textureDecoders.set(gl,decoder);}
+ return decoder;
+}
+function DetailedCow({url,compact,thermal,hover,resting}:{url:string;compact:boolean;thermal:boolean;hover:boolean;resting:boolean}){
+ const gl=useThree(state=>state.gl);
+ const {scene,animations}=useGLTF(url,false,true,loader=>{loader.setKTX2Loader(getTextureDecoder(gl));});
  const root=useRef<THREE.Group>(null);
  const model=useMemo(()=>{
   const copy=clone(scene);
@@ -26,10 +33,9 @@ function DetailedCow({compact,thermal,hover,resting}:{compact:boolean;thermal:bo
   const bounds=new THREE.Box3().setFromObject(copy);
   const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
   const scale=1.95/Math.max(size.x,size.z,.01);
-  copy.position.set(-center.x,-bounds.min.y,-center.z);
-  return {copy,scale,rotation:size.z>size.x?Math.PI/2:0};
+  return {copy,scale,offset:new THREE.Vector3(-center.x,-bounds.min.y,-center.z),rotation:size.z>size.x?Math.PI/2:0};
  },[scene]);
- const {actions,names}=useAnimations(animations,root);
+ const {actions,names}=useAnimations(animations,model.copy);
  useEffect(()=>{
   if(compact||resting)return;
   const name=names.find(n=>/idle|stand|breath/i.test(n))??names.find(n=>!/walk|run|trot|gallop/i.test(n));
@@ -50,27 +56,27 @@ function DetailedCow({compact,thermal,hover,resting}:{compact:boolean;thermal:bo
   });
  },[model,thermal,hover]);
  useEffect(()=>()=>{model.copy.traverse(obj=>{if(obj instanceof THREE.Mesh){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>m.dispose());}})},[model]);
- return <group ref={root} rotation={[0,model.rotation,0]} scale={model.scale}><primitive object={model.copy}/></group>;
+ return <group ref={root} rotation={[0,model.rotation,0]} scale={model.scale}><group position={model.offset}><primitive object={model.copy}/></group></group>;
+}
+function ModelStatus({animal,onSelect,loading=false,compact=false}:{animal:Animal;onSelect:(a:Animal)=>void;loading?:boolean;compact?:boolean}){
+ return <Html center position={[0,compact?.72:.65,0]} distanceFactor={compact?4:9}><button type="button" className="model-placeholder" onClick={e=>{e.stopPropagation();onSelect(animal)}}><strong>{animal.name}</strong><small>{loading?'Loading textured 3D model…':animal.type==='Buffalo'?'Buffalo model not available':'Textured 3D model unavailable'}</small></button></Html>;
 }
 function Cow({animal,position,onSelect,compact=false,thermal=false}:{animal:Animal;position:[number,number,number];onSelect:(a:Animal)=>void;compact?:boolean;thermal?:boolean}){
- const root=useRef<THREE.Group>(null);const head=useRef<THREE.Group>(null);const [hover,setHover]=useState(false);
- const breed=animal.breed;const dark=breed==='Murrah';const cream=breed==='Jersey'||breed==='Sahiwal'||breed==='Gir';const coat=dark?'#303332':cream?(breed==='Gir'?'#b67f55':'#bc9270'):'#eeeae0';const markings=dark?'#44403c':cream?'#946544':'#363d3c';
- useFrame((st)=>{if(root.current)root.current.rotation.y=Math.sin(st.clock.elapsedTime*.22+position[0])*.025;if(head.current)head.current.rotation.z=Math.sin(st.clock.elapsedTime*.55+position[0])*.035;});
+ const root=useRef<THREE.Group>(null);const [hover,setHover]=useState(false);
+ useFrame((st)=>{if(root.current&&!compact)root.current.rotation.y=Math.sin(st.clock.elapsedTime*.22+position[0])*.015;});
+ useEffect(()=>()=>{document.body.style.cursor='auto';},[]);
  const resting=!compact&&animal.type==='Cow'&&(/03$|07$/.test(animal.id));
  const risk=status(animal.score);const dot:Record<string,string>={low:'#42d69a',moderate:'#f0c668',high:'#f39350',critical:'#ed6b61',offline:'#88918c'};
- const fallback=<group>
-   <mesh position={[0,1.09,0]} rotation={[0,0,Math.PI/2]} castShadow receiveShadow><capsuleGeometry args={[.47,1.18,7,14]}/><meshStandardMaterial color={thermal?'#df9e39':coat} roughness={.93} emissive={hover?'#416f4b':'#000000'} emissiveIntensity={hover?.14:0}/></mesh>
-   {!cream&&!dark&&<><mesh position={[-.3,1.58,.3]} rotation={[0,0,.1]}><sphereGeometry args={[.26,10,10]}/><meshStandardMaterial color={markings}/></mesh><mesh position={[.23,1.47,-.38]}><sphereGeometry args={[.28,10,10]}/><meshStandardMaterial color={markings}/></mesh></>}
-   {[[-.38,-.40],[.36,-.40],[-.38,.42],[.36,.42]].map(([x,z],i)=><group key={i} position={[x,.63,z]}><mesh castShadow><cylinderGeometry args={[.105,.083,.83,10]}/><meshStandardMaterial color={coat}/></mesh><mesh position={[0,-.41,.025]}><boxGeometry args={[.19,.16,.24]}/><meshStandardMaterial color={dark?'#181b1b':'#65574d'}/></mesh></group>)}
-   <group ref={head} position={[.76,1.4,0]}><mesh castShadow><sphereGeometry args={[.34,16,12]}/><meshStandardMaterial color={coat} roughness={.9}/></mesh><mesh position={[.28,-.16,0]}><sphereGeometry args={[.26,14,10]}/><meshStandardMaterial color={dark?'#636265':'#d5a6a4'}/></mesh>{[-1,1].map((s)=><group key={s}><mesh position={[.06,.22,s*.3]} rotation={[0,s*.4,s*.25]}><sphereGeometry args={[.21,.095,.14,12,10]}/><meshStandardMaterial color={coat}/></mesh><mesh position={[.26,.03,s*.16]}><sphereGeometry args={[.027,8,8]}/><meshStandardMaterial color="#2c2823"/></mesh></group>)}<mesh position={[.11,.15,.41]} rotation={[0,.12,.3]}><boxGeometry args={[.13,.18,.035]}/><meshStandardMaterial color="#dda74a"/></mesh></group>
-   <mesh position={[-.72,1.3,0]} rotation={[0,0,.6]}><cylinderGeometry args={[.035,.05,.65,8]}/><meshStandardMaterial color={coat}/></mesh>
-   <mesh position={[.12,.72,0]}><sphereGeometry args={[.2,12,10]}/><meshStandardMaterial color="#d7a5a0"/></mesh>
- </group>;
- return <group position={position} ref={root} onPointerOver={e=>{e.stopPropagation();setHover(true);document.body.style.cursor='pointer';}} onPointerOut={()=>{setHover(false);document.body.style.cursor='auto';}} onClick={e=>{e.stopPropagation();onSelect(animal)}}>
+ const loading=<ModelStatus animal={animal} onSelect={onSelect} loading compact={compact}/>;
+ const unavailable=<ModelStatus animal={animal} onSelect={onSelect} compact={compact}/>;
+ const primary=compact?'/models/dairy-cow.glb':resting?'/models/dairy-cow-resting.glb':'/models/dairy-cow-stable.glb';
+ const props={compact,thermal,hover};
+ const alternate=<CowAssetBoundary fallback={unavailable}><Suspense fallback={loading}><DetailedCow {...props} resting={false} url="/models/dairy-cow-alternate.glb"/></Suspense></CowAssetBoundary>;
+ return <group position={position} ref={root} onPointerOver={e=>{e.stopPropagation();setHover(true);if(!compact)document.body.style.cursor='pointer';}} onPointerOut={()=>{setHover(false);document.body.style.cursor='auto';}} onClick={e=>{e.stopPropagation();onSelect(animal)}}>
  <group scale={compact?.85:1}>
- {animal.type==='Buffalo'?fallback:<CowAssetBoundary key={compact?'twin':resting?'resting':'stable'} fallback={fallback}><Suspense fallback={fallback}><DetailedCow compact={compact} thermal={thermal} hover={hover} resting={resting}/></Suspense></CowAssetBoundary>}
+ {animal.type==='Buffalo'?unavailable:<CowAssetBoundary key={primary} fallback={alternate}><Suspense fallback={loading}><DetailedCow {...props} resting={resting} url={primary}/></Suspense></CowAssetBoundary>}
  </group>
-  {!compact&&<Html center position={[0,resting?1.27:1.9,0]} distanceFactor={9} style={{pointerEvents:'none'}}><div className={`cow-label ${hover?'active':''}`}><span className="risk-dot" style={{background:dot[risk],width:8,height:8,borderRadius:'50%',display:'inline-block'}}/>{hover?<><b>{animal.name}</b><small>{animal.rfid} · {statusLabel[risk]}</small></>:animal.name}</div></Html>}
+ {!compact&&<Html center position={[0,resting?1.27:1.9,0]} distanceFactor={9} style={{pointerEvents:'none'}}><div className={`cow-label ${hover?'active':''}`}><span className="risk-dot" style={{background:dot[risk],width:8,height:8,borderRadius:'50%',display:'inline-block'}}/>{hover?<><b>{animal.name}</b><small>{animal.rfid} · {statusLabel[risk]}</small></>:animal.name}</div></Html>}
  </group>;
 }
 export function CowTwin({animal,onSelect,thermal=false}:{animal:Animal;onSelect:(a:Animal)=>void;thermal?:boolean}){return <Cow animal={animal} position={[0,-.5,0]} onSelect={onSelect} compact thermal={thermal}/>;}
