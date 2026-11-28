@@ -467,3 +467,4 @@
 {"id":467,"ear":37.26,"udder":36.78,"milk":11.6,"baseline_udder":37.6,"baseline_milk":15.5,"turbidity":9.95,"activity":"quiet","expected_score":32}
 {"id":468,"ear":37.34,"udder":null,"milk":11.9,"baseline_udder":36.8,"baseline_milk":16.0,"turbidity":10.6,"activity":"normal","expected_score":33}
 {"id":469,"ear":37.42,"udder":37.06,"milk":null,"baseline_udder":36.9,"baseline_milk":16.5,"turbidity":11.25,"activity":"reduced","expected_score":21}
+{"id":470,"ear":37.5,"udder":37.2,"milk":12.5,"baseline_udder":37.0,"baseline_milk":12.0,"turbidity":11.9,"activity":"restless","expected_score":21}
