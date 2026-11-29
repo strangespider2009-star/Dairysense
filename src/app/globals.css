@@ -53,7 +53,7 @@ body{background:radial-gradient(ellipse at 75% 0%,#283c30 0%,#111b17 52%);font-s
 @media print{}
 
 /* Floating botanical navigation: no drawer, panel, scrim or layout shift. */
-.grass-navigation{position:fixed;z-index:45;top:86px;left:clamp(12px,3vw,40px);width:min(210px,calc(100vw - 24px));max-height:calc(100dvh - 100px);display:flex;flex-direction:column;align-items:stretch;gap:2px;overflow-y:auto;overscroll-behavior:contain;background:transparent;border:0;box-shadow:none;pointer-events:none;visibility:hidden;transition:visibility .42s;scrollbar-width:thin}
+.grass-navigation{position:fixed;z-index:45;top:86px;left:clamp(12px,3vw,40px);width:min(210px,calc(100vw - 24px));max-height:calc(100dvh - 100px);display:flex;flex-direction:column;align-items:stretch;gap:2px;overflow-y:auto;overscroll-behavior:contain;background:transparent;border:0;box-shadow:none;pointer-events:none;visibility:hidden;transition:visibility .42s;scrollbar-width:none}
 .grass-navigation.is-open{visibility:visible;pointer-events:auto}
 .grass-choice{position:relative;isolation:isolate;width:100%;height:78px;min-height:78px;flex:0 0 78px;display:grid;place-items:center;padding:15px 7px 0;border:0;background:none;color:#fffbed;cursor:pointer;opacity:0;transform:translate(-24px,-16px) scale(.78);transform-origin:10% 0%;transition:opacity .3s,transform .48s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .grass-navigation.is-open .grass-choice{opacity:1;transform:translate(0,0) scale(1);transition-delay:calc(var(--grass-order,0)*35ms);pointer-events:auto}
@@ -83,3 +83,10 @@ body{background:radial-gradient(ellipse at 75% 0%,#283c30 0%,#111b17 52%);font-s
 html[lang=hi] body,html[lang=hi] h1,html[lang=hi] h2,html[lang=hi] h3,html[lang=hi] .grass-choice-label{font-family:'Noto Sans Devanagari','Mangal',Arial,sans-serif;letter-spacing:normal}
 html[lang=hi] .language-btn{display:inline-flex}
 @media(max-width:760px){.language-btn{display:inline-flex!important;padding:0 3px;gap:3px}.language-btn svg{width:14px}.language-btn span{font-size:9px}}
+
+/* Hide native scrollbar chrome, not scrolling or keyboard access. */
+html,body,.grass-navigation,.directory-list,.scroll-table,.modal,.tabbar{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,.grass-navigation::-webkit-scrollbar,.directory-list::-webkit-scrollbar,.scroll-table::-webkit-scrollbar,.modal::-webkit-scrollbar,.tabbar::-webkit-scrollbar{display:none;width:0;height:0}
+.grass-navigation{--grass-height:clamp(52px,calc((100dvh - 122px)/9),78px);overflow-x:hidden;overflow-y:auto}
+.grass-navigation .grass-choice{height:var(--grass-height);min-height:var(--grass-height);flex-basis:var(--grass-height);padding-top:8px}
+@media(max-width:760px){.grass-navigation{--grass-height:clamp(52px,calc((100dvh - 104px)/9),70px)}}
