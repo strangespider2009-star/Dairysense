@@ -62,7 +62,7 @@ function DetailedCow({url,compact,thermal,hover,resting}:{url:string;compact:boo
 }
 function ModelStatus({animal,onSelect,loading=false,compact=false}:{animal:Animal;onSelect:(a:Animal)=>void;loading?:boolean;compact?:boolean}){
  const t=useT();
- return <Html center position={[0,compact?.72:.65,0]} distanceFactor={compact?4:9}><button type="button" className="model-placeholder" onClick={e=>{e.stopPropagation();onSelect(animal)}}><strong>{animal.name}</strong><small>{t(loading?'Loading textured 3D model…':animal.type==='Buffalo'?'Buffalo model not available':'Textured 3D model unavailable')}</small></button></Html>;
+ return <Html center position={[0,compact?.72:.65,0]} distanceFactor={compact?4:9}><button type="button" className="model-placeholder" onClick={e=>{e.stopPropagation();onSelect(animal)}}><strong>{animal.name}</strong><small>{t(loading?'Loading textured 3D model…':'Textured 3D model unavailable')}</small></button></Html>;
 }
 function Cow({animal,position,onSelect,compact=false,thermal=false}:{animal:Animal;position:[number,number,number];onSelect:(a:Animal)=>void;compact?:boolean;thermal?:boolean}){
  const t=useT();const root=useRef<THREE.Group>(null);const [hover,setHover]=useState(false);
@@ -77,9 +77,9 @@ function Cow({animal,position,onSelect,compact=false,thermal=false}:{animal:Anim
  const alternate=<CowAssetBoundary fallback={unavailable}><Suspense fallback={loading}><DetailedCow {...props} resting={false} url="/models/dairy-cow-alternate.glb"/></Suspense></CowAssetBoundary>;
  return <group position={position} ref={root} onPointerOver={e=>{e.stopPropagation();setHover(true);if(!compact)document.body.style.cursor='pointer';}} onPointerOut={()=>{setHover(false);document.body.style.cursor='auto';}} onClick={e=>{e.stopPropagation();onSelect(animal)}}>
  <group scale={compact?.85:1}>
- {animal.type==='Buffalo'?unavailable:<CowAssetBoundary key={primary} fallback={alternate}><Suspense fallback={loading}><DetailedCow {...props} resting={resting} url={primary}/></Suspense></CowAssetBoundary>}
+ <CowAssetBoundary key={primary} fallback={alternate}><Suspense fallback={loading}><DetailedCow {...props} resting={resting} url={primary}/></Suspense></CowAssetBoundary>
  </group>
- {!compact&&<Html center position={[0,resting?1.27:1.9,0]} distanceFactor={9} style={{pointerEvents:'none'}}><div className={`cow-label ${hover?'active':''}`}><span className="risk-dot" style={{background:dot[risk],width:8,height:8,borderRadius:'50%',display:'inline-block'}}/>{hover?<><b>{animal.name}</b><small>{animal.rfid} · {t(statusLabel[risk])}</small></>:animal.name}</div></Html>}
+ {!compact&&<Html center position={[0,resting?1.27:1.9,0]} distanceFactor={9} style={{pointerEvents:'none'}}><div className={`cow-label ${hover?'active':''}`}><span className="risk-dot" style={{background:dot[risk],width:8,height:8,borderRadius:'50%',display:'inline-block'}}/>{hover?<><b>{animal.name}</b><small>{animal.rfid} · {t(statusLabel[risk])}</small>{animal.type==='Buffalo'&&<small>{t('Generic cow visualization')}</small>}</>:animal.name}</div></Html>}
  </group>;
 }
 export function CowTwin({animal,onSelect,thermal=false}:{animal:Animal;onSelect:(a:Animal)=>void;thermal?:boolean}){return <Cow animal={animal} position={[0,-.5,0]} onSelect={onSelect} compact thermal={thermal}/>;}
