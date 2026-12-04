@@ -72,10 +72,10 @@ export default function IndianDairyShed(){
   const tex=(k:Surface,x:number,y:number)=>tiled(maps[k],x,y);
   const mat=(color:string,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
   const materials={
-   floor:new THREE.MeshStandardMaterial({map:tex('concrete',9,14),roughness:.94}),
+   floor:new THREE.MeshStandardMaterial({map:tex('concrete',9,14),bumpMap:tex('concrete',9,14),bumpScale:.018,roughness:.94}),
    concrete:new THREE.MeshStandardMaterial({map:tex('concrete',2,2),roughness:.9}),
-   brick:new THREE.MeshStandardMaterial({map:tex('brick',8,1),roughness:.95}),
-   rearBrick:new THREE.MeshStandardMaterial({map:tex('brick',5,2),roughness:.95}),
+   brick:new THREE.MeshStandardMaterial({map:tex('brick',16,1),bumpMap:tex('brick',16,1),bumpScale:.028,roughness:.95}),
+   rearBrick:new THREE.MeshStandardMaterial({map:tex('brick',12,1.5),bumpMap:tex('brick',12,1.5),bumpScale:.028,roughness:.95}),
    roof:new THREE.MeshStandardMaterial({map:maps.steel,roughness:.65,metalness:.28,side:THREE.DoubleSide}),
    ground:new THREE.MeshStandardMaterial({map:tex('earth',24,24),roughness:1}),
    straw:new THREE.MeshStandardMaterial({map:tex('straw',1,9),roughness:1}),
@@ -83,7 +83,7 @@ export default function IndianDairyShed(){
   };
   return {materials,maps};
  },[gl]);
- useEffect(()=>()=>{Object.values(m.materials).forEach(material=>{if(material.map&&!Object.values(m.maps).some(t=>t===material.map))material.map.dispose();material.dispose();});Object.values(m.maps).forEach(t=>t.dispose());},[m]);
+ useEffect(()=>()=>{Object.values(m.materials).forEach(material=>{for(const texture of [material.map,material.bumpMap])if(texture&&!Object.values(m.maps).some(t=>t===texture))texture.dispose();material.dispose();});Object.values(m.maps).forEach(t=>t.dispose());},[m]);
  const a=m.materials;
  const parts=useMemo(()=>{
   const posts:Part[]=[],beams:Part[]=[],rails:Part[]=[],grooves:Part[]=[],stems:Part[]=[],bolts:Part[]=[];
