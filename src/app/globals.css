@@ -90,3 +90,80 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.grass-navigation::-webkit-scrol
 .grass-navigation{--grass-height:clamp(52px,calc((100dvh - 122px)/9),78px);overflow-x:hidden;overflow-y:auto}
 .grass-navigation .grass-choice{height:var(--grass-height);min-height:var(--grass-height);flex-basis:var(--grass-height);padding-top:8px}
 @media(max-width:760px){.grass-navigation{--grass-height:clamp(52px,calc((100dvh - 104px)/9),70px)}}
+
+
+/* DairySense botanical blush — light pink and sage, with semantic risk colors. */
+:root{color-scheme:light;--bg:#fff2f5;--panel:#fffafd;--panel2:#e4f2e3;--border:#cddfce;--sub:#526457;--white:#26392e;--green:#396b48;--gold:#94601d;--red:#a52f48;--pink:#f5cdd8;--mint:#cde8cc;--ink:#26392e;--muted-ink:#526457;--pink-ink:#773b50}
+body{background:radial-gradient(ellipse at 95% 0%,#e0f2df 0%,transparent 55%),linear-gradient(145deg,#fff2f5,#f9e7ee 52%,#edf7eb);color:var(--ink)}
+.app-glow{background:none}
+.topbar{background:#fff2f5f5;border-color:#e6cbd3;color:var(--ink)}
+.brand-icon{background:#d5ebd2;border-color:#9fc7a0;color:#315a3a}.brand strong span{color:#477c53}
+.brand small,.topbar-center,.separator{color:var(--muted-ink)}
+.icon-button,.mobile-menu.icon-button{color:#385b42;background:#e8f4e5;border-color:#bdd6bd}
+.icon-button:hover,.mobile-menu:hover,.mobile-menu.menu-active{background:#f5cdd8;border-color:#d5a5b5;color:#773b50}
+.farm-avatar{background:#f5d6df;border-color:#d8b3bf;color:#773b50}
+.mode-indicator{background:#e1f2de;border-color:#a4c5a4;color:#315d3b}.mode-indicator.demo{background:#fce4eb;border-color:#dfbac7;color:#813e56}
+.online-dot{background:#368b50;box-shadow:0 0 9px #368b5040}
+.notification-button i{background:#b83f5d;color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline-color:#8d4562}::selection{background:#d3e9d0;color:#26392e}
+.page-heading p,.page-heading h1 span,.muted,.disclaimer,.metric-top,.metric small,.home-intro p,.farm-brief p,.empty-state,.select-label,.field-label,.field-grid label,.wizard-body p,.step,.device-card>small,.device-lines span,.detail-grid small,.row-time,.alert-item p,.alert-item small,.alert-row small,.risk-center p,.scc-panel p,.hotspot-detail small,.hotspot-detail>span,.anomaly-row small,.mode-option small,.cow-card-info small,.cow-card-meta small,.toolbar-hint,.risk-ring span{color:var(--muted-ink)}
+.eyebrow,.metric-top svg,.section-header>svg,.text-button,.back-button,.cow-card>svg{color:#396b48}
+.card-panel,.metric,.stable-main,.modal{background:linear-gradient(145deg,#fffafd,#f6fbf5);border-color:var(--border);box-shadow:0 8px 28px #576a5220}
+.metric:nth-child(even){background:linear-gradient(140deg,#fce7ed,#fff5f8);border-color:#e8c9d2}
+.metric:nth-child(odd){background:linear-gradient(140deg,#e3f2df,#f8fcf7)}
+.metric strong.warning{color:#9e4e22}
+.primary-button{background:#cde8cc;border-color:#a5c8a3;color:#24462c;box-shadow:0 4px 14px #44694520}
+.primary-button:hover{background:#b9dcb8;color:#24462c}
+.secondary-button{background:#f5d1dc;border-color:#dfb1c0;color:#72384b}
+.secondary-button:hover,.secondary-button.is-active{background:#efbed0;border-color:#c990a4;color:#632e41}
+.text-button:hover{color:#773b50}
+.tagpill{background:#f3e3e9;border-color:#e2c4cf;color:#754457}
+.tagpill.low{background:#dcefdc;border-color:#a4c8a3;color:#2f663b}
+.tagpill.moderate{background:#fff1c8;border-color:#e0c37d;color:#795713}
+.tagpill.high{background:#ffe5d2;border-color:#e5b48b;color:#93481c}
+.tagpill.critical{background:#fbe0e5;border-color:#e1a6b3;color:#9e2945}
+.tagpill.offline{background:#eceeec;border-color:#cbd1cb;color:#4f5a53}
+.tagpill.live{background:#dcefdc;border-color:#a4c8a3;color:#2f663b}
+.dist-row,.alert-row,.scroll-table td,.table-name b,.mode-option,.device-lines b,.risk-breakdown div,.risk-breakdown div span:last-child,.anomaly-row,.step b,.cow-card,.input,.searchbox input{color:var(--ink)}
+.dist-bar{background:#e1e9df}
+.cow-card,.input,.searchbox,.filter-chips button,.period-tabs button,.mode-option,.anomaly-row,.sensor-association{background:#fffafd;border-color:var(--border)}
+.cow-card:hover,.scroll-table tbody tr:hover{background:#e1f2de;border-color:#a7c9a5}
+.cow-avatar,.mini-avatar,.device-icon,.gateway-banner-icon,.gateway-icon,.scan-graphic{background:linear-gradient(140deg,#e2f1df,#c6e3c4);color:#3a6744}
+.searchbox{color:#52765a}.searchbox input::placeholder{color:#637566}
+.input option{background:#fffafd;color:var(--ink)}.input:focus{border-color:#739d77}
+.filter-chips button,.period-tabs button{color:#526457}
+.filter-chips button.active,.period-tabs button.active,.mode-option.active{background:#cde8cc;border-color:#93b995;color:#274b2f}
+.mode-option>svg:first-child{color:#42744b}
+.stable-toolbar,.stable-footer{color:#46634d;background:#e4f2e3;border-color:var(--border)}
+.stable-canvas,.scene-loading{background:#e4f2e3;color:var(--ink)}
+.stable-overlay-heading{background:#fff6f9ed;color:#26392e;border:1px solid #d8c9cf;padding:7px 10px;border-radius:8px;flex-wrap:wrap}.stable-overlay-heading span{color:#496951}
+.cow-label,.model-placeholder{background:#fff1f6f5;color:#26392e;border-color:#c7a2b1;box-shadow:0 4px 14px #26392e35}
+.cow-label small,.model-placeholder small{color:#526457}.cow-label.active{background:#e0f2df;border-color:#83b38b;box-shadow:0 0 15px #d5e8cba0}
+.scroll-table th{background:#e9f4e6;color:#46634d}.scroll-table td,.analytics-grid>div,.alert-item,.alert-row,.device-lines,.tabbar,.risk-breakdown,.steps,.wizard-footer{border-color:var(--border)}
+.alert-icon{background:#e1f0df;color:#376b43}.alert-icon.warning{background:#fff0d6;color:#94591c}.alert-icon.critical{background:#f9dce4;color:#a52f48}
+.gateway-banner,.farm-brief,.gateway-mini{background:linear-gradient(110deg,#e1f2de,#fce3eb);border-color:var(--border)}
+.gateway-banner p,.gateway-mini small{color:var(--muted-ink)}
+.helper-callout,.period-warning{background:#fff1d7;border-color:#e1c48e;color:#79531d}
+.backend-warning,.error-text{background:#fbe1e7;border-color:#dfacb9;color:#932b46}.backend-warning button{color:#932b46}
+.twin-header h1 span{color:#526457}
+.twin-canvas:not(.thermal-view){background:radial-gradient(ellipse at 50% 38%,#fff4f7,#cde6cb 88%);border-color:#c5d9c5}
+.scene-helper{color:#fff;background:#26392ed9;padding:5px 8px;border-radius:5px}
+.hotspot{background:#437d50;color:#fff;border-color:#ecf9eb;box-shadow:0 0 0 6px #88c49460}
+.hotspot:hover,.hotspot.selected{background:#f5cdd8;color:#69344a;box-shadow:0 0 0 8px #f5cdd880}
+.hotspot.unavailable{background:#59675d;border-color:#e0e7df}
+.hotspot-detail strong,.tabbar button.active,.success-view{color:#396b48}.tabbar button{color:#526457}.tabbar button.active{border-color:#61966a}
+.thermal-key{color:#773b50}
+.risk-ring{background:conic-gradient(var(--riskcolor) 0 var(--risk),#dee9dc var(--risk) 100%)}.risk-ring>div{background:#fffafd}
+.scc-result{background:#e2f2df;color:#315d3b}
+.modal-backdrop{background:#26392e60}.modal{box-shadow:0 30px 90px #26392e35}
+.step b{background:#f7e0e9;border-color:#ddb8c7}.step.active b{background:#cde8cc;border-color:#a0c7a0;color:#254c30}.step.active{color:#396b48}
+.scan-wave{border-color:#83b68a}.selection-card{background:#e4f2e3;border-color:#a9cca8}
+.sensor-association input{accent-color:#4f8759}.sensor-association span{color:#526457}
+.page-footer{background:#fae1e9;border-color:#e3c5d0;color:#526457}
+.grass-choice-label{color:#26392e;text-shadow:0 1px 1px #fff9; background:radial-gradient(ellipse,#fbe2eaf5 15%,#fbe2eae0 47%,transparent 74%)}
+.grass-art{filter:drop-shadow(0 4px 5px #233b2855)}.grass-choice:hover .grass-art,.grass-choice:focus-visible .grass-art{filter:drop-shadow(0 5px 8px #e7b7c8a0) brightness(1.04)}
+.grass-choice[aria-current=page] .grass-art{filter:drop-shadow(0 5px 8px #eebbd0b0) brightness(1.05)}.grass-choice:focus-visible{outline-color:#a35475}
+.farm-landing .hero-actions .primary-button,.farm-landing .hero-actions .secondary-button{box-shadow:0 5px 25px #26392e50}
+.farm-landing .hero-actions .secondary-button{background:#f5d1dcf5;color:#72384b}.farm-landing .hero-actions .secondary-button:hover{background:#efbed0}
+.hero::after{background:radial-gradient(circle 190px at var(--cursor-x,-100%) var(--cursor-y,-100%),#e2f3d82e 0%,#f5cdd817 48%,transparent 100%)}
+@media print{body{background:#fff}.card-panel,.metric,.metric:nth-child(even),.metric:nth-child(odd){background:#fff;box-shadow:none;color:#111;border-color:#ccc}}
