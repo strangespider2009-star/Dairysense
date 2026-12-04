@@ -98,6 +98,12 @@ This is a preview—not a clinically validated mastitis diagnostic or medical de
 - Alternative standing cow: [Innerscene Dairy Cow](https://www.innerscene.com/tools/library/3d-parts/dairy-cow-cfd4017e), CC0 1.0.
 - These models are generic visual assets. Breed appearance, resting posture and sensor markers are illustrative and do not represent verified live animal observations.
 
+## Indian dairy shed visualization
+
+The landing scene and virtual stable share a textured, open-sided Indian dairy-shed design: corrugated metal roofing, steel roof trusses, concrete posts, low brick walls, grooved concrete flooring, a central service aisle, raised side mangers with fodder, drainage details, water troughs, ceiling fans, milk cans and a shaded outdoor yard. These are illustrative visual features, inspired by [TNAU housing guidance](https://agritech.tnau.ac.in/animal_husbandry/animhus_cattle_housing.html) and [ICAR-CCARI cattle housing guidance](https://ccari.res.in/dss/cow.html), not an engineered building plan or an assessment of an actual farm.
+
+Materials use deterministic local canvas textures, repeated texture sampling, anisotropic filtering and subtle surface bump mapping. Repeated structural details are instanced to reduce draw calls; device pixel ratio is capped at 2 for balance between sharpness and performance. Cattle remain individually selectable with existing RFID data and digital twin dashboards. Generic cow models are not exact breed-specific anatomical replicas; the buffalo stand-in is labelled as such.
+
 ## Validation
 
 ```bash
