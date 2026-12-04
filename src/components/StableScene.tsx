@@ -8,6 +8,7 @@ import {KTX2Loader} from 'three-stdlib';
 import * as THREE from 'three';
 import {Animal,status,statusLabel} from '@/lib/data';
 import {LanguageContext,useT} from '@/lib/i18n';
+import IndianDairyShed from './IndianDairyShed';
 
 // Each animal gets its own skeleton and materials, while geometry/textures are shared.
 // A failed download or GLTF parse must not prevent the herd dashboard from opening.
@@ -64,9 +65,9 @@ function ModelStatus({animal,onSelect,loading=false,compact=false}:{animal:Anima
  const t=useT();
  return <Html center position={[0,compact?.72:.65,0]} distanceFactor={compact?4:9}><button type="button" className="model-placeholder" onClick={e=>{e.stopPropagation();onSelect(animal)}}><strong>{animal.name}</strong><small>{t(loading?'Loading textured 3D model…':'Textured 3D model unavailable')}</small></button></Html>;
 }
-function Cow({animal,position,onSelect,compact=false,thermal=false}:{animal:Animal;position:[number,number,number];onSelect:(a:Animal)=>void;compact?:boolean;thermal?:boolean}){
+function Cow({animal,position,onSelect,compact=false,thermal=false,facing=0}:{animal:Animal;position:[number,number,number];onSelect:(a:Animal)=>void;compact?:boolean;thermal?:boolean;facing?:number}){
  const t=useT();const root=useRef<THREE.Group>(null);const [hover,setHover]=useState(false);
- useFrame((st)=>{if(root.current&&!compact)root.current.rotation.y=Math.sin(st.clock.elapsedTime*.22+position[0])*.015;});
+ useFrame((st)=>{if(root.current&&!compact)root.current.rotation.y=facing+Math.sin(st.clock.elapsedTime*.22+position[0])*.015;});
  useEffect(()=>()=>{document.body.style.cursor='auto';},[]);
  const resting=!compact&&animal.type==='Cow'&&(/03$|07$/.test(animal.id));
  const risk=status(animal.score);const dot:Record<string,string>={low:'#42d69a',moderate:'#f0c668',high:'#f39350',critical:'#ed6b61',offline:'#88918c'};
@@ -75,7 +76,7 @@ function Cow({animal,position,onSelect,compact=false,thermal=false}:{animal:Anim
  const primary=compact?'/models/dairy-cow.glb':resting?'/models/dairy-cow-resting.glb':'/models/dairy-cow-stable.glb';
  const props={compact,thermal,hover};
  const alternate=<CowAssetBoundary fallback={unavailable}><Suspense fallback={loading}><DetailedCow {...props} resting={false} url="/models/dairy-cow-alternate.glb"/></Suspense></CowAssetBoundary>;
- return <group position={position} ref={root} onPointerOver={e=>{e.stopPropagation();setHover(true);if(!compact)document.body.style.cursor='pointer';}} onPointerOut={()=>{setHover(false);document.body.style.cursor='auto';}} onClick={e=>{e.stopPropagation();onSelect(animal)}}>
+ return <group position={position} rotation={[0,facing,0]} ref={root} onPointerOver={e=>{e.stopPropagation();setHover(true);if(!compact)document.body.style.cursor='pointer';}} onPointerOut={()=>{setHover(false);document.body.style.cursor='auto';}} onClick={e=>{e.stopPropagation();onSelect(animal)}}>
  <group scale={compact?.85:1}>
  <CowAssetBoundary key={primary} fallback={alternate}><Suspense fallback={loading}><DetailedCow {...props} resting={resting} url={primary}/></Suspense></CowAssetBoundary>
  </group>
@@ -84,37 +85,30 @@ function Cow({animal,position,onSelect,compact=false,thermal=false}:{animal:Anim
 }
 export function CowTwin({animal,onSelect,thermal=false}:{animal:Animal;onSelect:(a:Animal)=>void;thermal?:boolean}){return <Cow animal={animal} position={[0,-.5,0]} onSelect={onSelect} compact thermal={thermal}/>;}
 function Stall({animals,onSelect}:{animals:Animal[];onSelect:(a:Animal)=>void}){
- const positions:[number,number,number][]=[[-3.5,0,3],[-1.2,0,3],[1.2,0,3],[3.5,0,3],[-3.5,0,-.3],[-1.2,0,-.3],[1.2,0,-.3],[3.5,0,-.3],[-3.5,0,-3],[-1.2,0,-3],[1.2,0,-3],[3.5,0,-3]];
+ // Two open rows of cattle with a clear central service aisle and feed on the outside.
+ const positions:[number,number,number][]=[[-3.18,0,5.6],[3.18,0,5.6],[-3.18,0,3.32],[3.18,0,3.32],[-3.18,0,1.04],[3.18,0,1.04],[-3.18,0,-1.24],[3.18,0,-1.24],[-3.18,0,-3.52],[3.18,0,-3.52],[-3.18,0,-5.8],[3.18,0,-5.8]];
  return <>
-  <color attach="background" args={['#131b15']}/><fog attach="fog" args={['#182017',14,32]}/>
-  <ambientLight intensity={.55}/><hemisphereLight args={['#fff0d9','#465343',1.1]}/>
-  <directionalLight position={[-5,9,3]} intensity={2.4} color="#fff0d0" castShadow shadow-mapSize={[1024,1024]}/>
-  <spotLight position={[0,8,-6]} angle={.6} intensity={20} penumbra={1} color="#ffcf87"/>
-  <mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[35,40]}/><meshStandardMaterial color="#4b4d39" roughness={1}/></mesh>
-  <mesh position={[0,-.04,1.25]} rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[10,15]}/><meshStandardMaterial color="#79684a" roughness={1}/></mesh>
-  {[-5,5].map(x=><group key={x}>{[-7,-3,1,5].map(z=><mesh key={z} position={[x,2.4,z]} castShadow><boxGeometry args={[.32,5,.32]}/><meshStandardMaterial color="#806f54"/></mesh>)}</group>)}
-  {[-1,1].map(side=><mesh key={side} position={[side*2.65,5.43,0]} rotation={[0,0,-side*.22]} castShadow receiveShadow><boxGeometry args={[5.6,.19,18]}/><meshStandardMaterial color="#655e4d" roughness={.85}/></mesh>)}
-  {[-7,-3,1,5].map(z=><group key={z}><mesh position={[0,4.6,z]} castShadow><boxGeometry args={[10,.18,.22]}/><meshStandardMaterial color="#7b6b51"/></mesh>{[-1,1].map(s=><mesh key={s} position={[s*2.5,5.35,z]} rotation={[0,0,-s*.22]}><boxGeometry args={[5.25,.19,.22]}/><meshStandardMaterial color="#9a8666"/></mesh>)}</group>)}
-  {[-4.7,4.7].map(x=><mesh key={x} position={[x,.44,0]}><boxGeometry args={[.16,.9,16]}/><meshStandardMaterial color="#78735f"/></mesh>)}
-  {[1.4,-1.7,-4.8].map(z=><group key={z}>{[-4.3,4.3].map(x=><mesh key={x} position={[x,.6,z]}><boxGeometry args={[1.2,.32,1.1]}/><meshStandardMaterial color="#7a765b"/></mesh>)}</group>)}
-  {animals.slice(0,12).map((a,i)=><Cow key={a.id} animal={a} position={positions[i]} onSelect={onSelect}/>)}
-  <ContactShadows position={[0,.002,0]} opacity={.35} blur={2.5} scale={26} far={8}/>
+  <IndianDairyShed/>
+  {animals.slice(0,positions.length).map((animal,i)=><Cow key={animal.id} animal={animal} position={positions[i]} facing={(i%2===0?Math.PI:0)+(i%3-1)*.09} onSelect={onSelect}/>)}
+  <ContactShadows position={[0,.01,0]} opacity={.34} blur={2} scale={16} far={3} resolution={512}/>
  </>;
 }
 function EntranceCamera({focus}:{focus:number}){
  useFrame(({camera,pointer})=>{
-   const target=new THREE.Vector3(pointer.x*.35,4.3+pointer.y*.18,13-Math.min(1,Math.max(0,focus))*5);
+   const aspect=camera instanceof THREE.PerspectiveCamera?camera.aspect:1.5;
+   const distance=14.2-Math.min(1,Math.max(0,focus))*2.2+Math.max(0,1.25-aspect)*4.8;
+   const target=new THREE.Vector3(.5+pointer.x*.55,3.05+pointer.y*.22,distance);
    camera.position.lerp(target,.045);
-   camera.lookAt(pointer.x*.12,1.1,0);
+   camera.lookAt(pointer.x*.18,1.35,-.7);
  });
  return null;
 }
 export default function StableScene({animals,onSelect,focus=0,cinematic=false}:{animals:Animal[];onSelect:(a:Animal)=>void;focus?:number;cinematic?:boolean}){
  const ContextBridge=useContextBridge(LanguageContext);const t=useT();
- return <Canvas shadows dpr={[1,1.7]} camera={{position:[0,4.6,13-focus*5],fov:47}} gl={{alpha:false,antialias:true}} fallback={<p>{t('WebGL unavailable. Use the cattle list to select an animal.')}</p>}><ContextBridge><Stall animals={animals} onSelect={onSelect}/>{cinematic&&<EntranceCamera focus={focus}/>}<OrbitControls enabled={!cinematic} enablePan={false} maxPolarAngle={Math.PI/2.2} minPolarAngle={.7} minDistance={4} maxDistance={17} target={[0,1,0]} enableDamping/></ContextBridge></Canvas>;
+ return <Canvas shadows dpr={[1,2]} camera={{position:[.5,3.3,14.2-focus*2.2],fov:53,near:.1,far:100}} gl={{alpha:false,antialias:true,powerPreference:'high-performance'}} fallback={<p>{t('WebGL unavailable. Use the cattle list to select an animal.')}</p>}><ContextBridge><Stall animals={animals} onSelect={onSelect}/>{cinematic&&<EntranceCamera focus={focus}/>}<OrbitControls enabled={!cinematic} enablePan={false} maxPolarAngle={Math.PI/2} minPolarAngle={1.25} minDistance={5} maxDistance={22} target={[0,1.35,-.7]} enableDamping/></ContextBridge></Canvas>;
 }
 export function TwinScene({animal,hotspot,onHotspot,thermal}:{animal:Animal;hotspot:string|null;onHotspot:(h:string)=>void;thermal:boolean}){
  const ContextBridge=useContextBridge(LanguageContext);const t=useT();
  const points:[string,[number,number,number],string][]=[['Ear',[.78,.67,.29],animal.ear==null?'Unavailable':`${animal.ear}°C`],['Udder',[-.37,-.16,.28],animal.udder==null?'Unavailable':`${animal.udder}°C`],['RFID',[.89,.72,.38],animal.rfid],['Milk',[-.48,-.34,.24],`${animal.milk} L`]];
- return <Canvas dpr={[1,1.75]} camera={{position:[2,1.6,4.7],fov:43}} gl={{antialias:true,alpha:true}}><ContextBridge><ambientLight intensity={1.7}/><directionalLight position={[4,5,3]} intensity={2.5}/><gridHelper args={[8,16,'#52635b','#2d3f35']} position={[0,-1,0]}/><group scale={1.32}><CowTwin animal={animal} onSelect={()=>{}} thermal={thermal}/>{points.map(([name,pos,value])=><Html key={name} position={pos} center distanceFactor={7}><button className={`hotspot ${hotspot===name?'selected':''} ${value==='Unavailable'?'unavailable':''}`} title={`${t(name)}: ${t(value)}`} aria-label={`${t(name)}: ${t(value)}`} onClick={()=>onHotspot(name)}>{t(name==='Udder'?'U':name==='Ear'?'E':name==='Milk'?'M':'R')}</button></Html>)}</group><OrbitControls makeDefault enableDamping minDistance={2.2} maxDistance={9} target={[0,0,0]}/>{thermal&&<mesh scale={100}><sphereGeometry args={[1,8,8]}/><meshBasicMaterial side={THREE.BackSide} transparent opacity={0} color="#2645a2"/></mesh>}</ContextBridge></Canvas>;
+ return <Canvas dpr={[1,2]} camera={{position:[2,1.6,4.7],fov:43}} gl={{antialias:true,alpha:true}}><ContextBridge><ambientLight intensity={1.7}/><directionalLight position={[4,5,3]} intensity={2.5}/><gridHelper args={[8,16,'#52635b','#2d3f35']} position={[0,-1,0]}/><group scale={1.32}><CowTwin animal={animal} onSelect={()=>{}} thermal={thermal}/>{points.map(([name,pos,value])=><Html key={name} position={pos} center distanceFactor={7}><button className={`hotspot ${hotspot===name?'selected':''} ${value==='Unavailable'?'unavailable':''}`} title={`${t(name)}: ${t(value)}`} aria-label={`${t(name)}: ${t(value)}`} onClick={()=>onHotspot(name)}>{t(name==='Udder'?'U':name==='Ear'?'E':name==='Milk'?'M':'R')}</button></Html>)}</group><OrbitControls makeDefault enableDamping minDistance={2.2} maxDistance={9} target={[0,0,0]}/>{thermal&&<mesh scale={100}><sphereGeometry args={[1,8,8]}/><meshBasicMaterial side={THREE.BackSide} transparent opacity={0} color="#2645a2"/></mesh>}</ContextBridge></Canvas>;
 }
