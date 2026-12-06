@@ -16,7 +16,7 @@ export default function CartoonCowFace({label}:{label:string}){
  const id=useId();
  const paint=(name:string)=>`url(#${id}-${name})`;
  return <div className="cartoon-cow-face" role="img" aria-label={label}>
-  <svg className="cartoon-cow-art" viewBox="0 0 800 680" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <svg className="cartoon-cow-art" viewBox="0 0 800 636" preserveAspectRatio="xMidYMax meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
    <defs>
     <linearGradient id={id+'-fur'} x1=".12" y1="0" x2=".85" y2="1"><stop stopColor="#fffefd"/><stop offset=".65" stopColor="#fff8f2"/><stop offset="1" stopColor="#e8dcd7"/></linearGradient>
     <linearGradient id={id+'-spot'} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#494a48"/><stop offset=".55" stopColor="#363b38"/><stop offset="1" stopColor="#232d29"/></linearGradient>
