@@ -2,6 +2,7 @@
 import {Component,Suspense,useState,type ReactNode,type RefObject} from 'react';
 import {Canvas} from '@react-three/fiber';
 import {Html} from '@react-three/drei';
+import * as THREE from 'three';
 import CowPortraitModel from './CowPortraitModel';
 import type {PointerPose} from '@/lib/portrait-motion';
 
@@ -20,15 +21,12 @@ export default function CowPortraitCanvas({pointer,reducedMotion,loadingText,una
  return <PortraitBoundary key={attempt} fallback={unavailable} onFailure={()=>setAttempt(i=>i+1)}>
   <Canvas
    dpr={[1,2]}
-   gl={{alpha:true,antialias:true,powerPreference:'high-performance'}}
+   gl={{alpha:true,antialias:true,powerPreference:'high-performance',toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.0}}
    camera={{position:[0,1,4],fov:36,near:.01,far:100}}
    fallback={unavailable}
   >
-   <ambientLight intensity={.62}/>
-   <hemisphereLight args={['#fff7f0','#c3d7bd',1.15]}/>
-   <directionalLight position={[4,6,5]} intensity={2.3} color="#fff3ed"/>
-   <directionalLight position={[-4,2,3]} intensity={1.1} color="#efffef"/>
-   <directionalLight position={[0,3,-5]} intensity={1.4} color="#fff5fa"/>
+   <ambientLight intensity={.20}/>
+   <hemisphereLight args={['#fffaf6','#b7b3a5',.75]}/>
    <Suspense fallback={<Html center><span className="portrait-loading" role="status">{loadingText}</span></Html>}>
     <CowPortraitModel url={sources[attempt]} pointer={pointer} reducedMotion={reducedMotion}/>
    </Suspense>
