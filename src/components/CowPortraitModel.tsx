@@ -111,13 +111,14 @@ export default function CowPortraitModel({url,pointer,reducedMotion}:{url:string
   if(viewport.width<1||viewport.height<1)return;
   const aspect=viewport.width/viewport.height;
   const {target,front,height,width,facePoints}=portrait;
-  // Keep a safe lens distance from the muzzle; zoom optically rather than
-  // moving the near clipping plane through the animal.
+  // A longer portrait lens reduces the perspective exaggeration of the muzzle.
+  // A restrained horizontal adjustment broadens the face without editing the rig.
+  const widthBoost=aspect<.7?1.08:1.15;
   const span=Math.max(height*.64,width*1.28/Math.max(.45,aspect));
-  const distance=span/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))+height*.25;
+  const distance=Math.max(height*2.8,span/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))+height*.45);
   camera.clearViewOffset();
   camera.zoom=1;
-  camera.position.copy(target).addScaledVector(front,distance).addScaledVector(UP,height*.035);
+  camera.position.copy(target).addScaledVector(front,distance).addScaledVector(UP,height*.025);
   camera.near=Math.max(.01,height*.015);
   camera.far=Math.max(20,height*20);
   camera.lookAt(target);
@@ -135,20 +136,18 @@ export default function CowPortraitModel({url,pointer,reducedMotion}:{url:string
   const initial=measure();
   if(!initial.isEmpty()){
    const size=initial.getSize(new THREE.Vector2());
-   // Fill about 85% of the width or 80% of the height with the face.
-   // The remaining margin accommodates the cursor-driven ear/head movement.
-   camera.zoom=THREE.MathUtils.clamp(Math.min(1.72/Math.max(.01,size.x),1.60/Math.max(.01,size.y)),.6,3.5);
+   // Fit the widened ears and muzzle with room for cursor-driven rotation.
+   camera.zoom=THREE.MathUtils.clamp(Math.min(1.84/Math.max(.01,size.x*widthBoost),1.70/Math.max(.01,size.y)),.6,6);
    camera.updateProjectionMatrix();
    const fitted=measure();
    if(!fitted.isEmpty()){
     const center=fitted.getCenter(new THREE.Vector2());
-    const top=fitted.max.y;
-    // Keep ears near the top and let the neck extend out of the bottom.
-    const desiredY=Math.min(.88-(top-center.y),.18);
-    camera.setViewOffset(viewport.width,viewport.height,center.x*viewport.width/2,(desiredY-center.y)*viewport.height/2,viewport.width,viewport.height);
+    const desiredY=Math.min(.89-(fitted.max.y-center.y),.14);
+    const cropWidth=viewport.width/widthBoost;
+    camera.setViewOffset(viewport.width,viewport.height,(viewport.width-cropWidth)/2+center.x*viewport.width/2,(desiredY-center.y)*viewport.height/2,cropWidth,viewport.height);
    }
   }else{
-   camera.zoom=1.85;
+   camera.zoom=2.2;
    camera.updateProjectionMatrix();
   }
   return ()=>{camera.clearViewOffset();camera.zoom=1;camera.updateProjectionMatrix();};
