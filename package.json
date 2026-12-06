@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "assets:models": "node scripts/fetch-models.mjs",
     "predev": "npm run assets:models",
-    "prebuild": "npm run assets:models"
+    "prebuild": "npm run assets:models",
+    "test:portrait": "node --experimental-strip-types --test tests/portrait-motion.test.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.6",
