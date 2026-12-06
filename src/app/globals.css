@@ -170,8 +170,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:#8d4
 
 
 /* Portrait landing: airy, editorial, botanical blush. */
-.portrait-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0, .8fr) minmax(0,1.2fr);align-items:center;gap:clamp(12px,3vw,48px);min-height:calc(100svh - 76px);padding:clamp(32px,6vw,96px) clamp(24px,8vw,128px);overflow:hidden;background:radial-gradient(ellipse at 78% 45%,#e3f0df 0%,transparent 51%),linear-gradient(135deg,#fff6f8 10%,#f8e5ed 62%,#eef7eb 100%)}
-.portrait-copy{position:relative;z-index:2;min-width:0}
+.portrait-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0, .8fr) minmax(0,1.2fr);align-items:stretch;gap:clamp(12px,2vw,32px);min-height:calc(100svh - 76px);padding:0 0 0 clamp(24px,6vw,96px);overflow:hidden;background:radial-gradient(ellipse at 78% 45%,#e3f0df 0%,transparent 51%),linear-gradient(135deg,#fff6f8 10%,#f8e5ed 62%,#eef7eb 100%)}
+.portrait-copy{position:relative;z-index:2;min-width:0;align-self:center;padding:32px 0}
 .portrait-copy h1{font-size:clamp(42px,5.6vw,86px);font-weight:700;line-height:1.06;letter-spacing:-.065em;color:#26392e;margin:0 0 36px;text-wrap:balance}
 .portrait-copy h1 span{color:#527c56}
 .portrait-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
@@ -180,15 +180,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:#8d4
 .portrait-actions button:active{transform:translateY(0)}
 .portrait-actions .primary-button{background:#d1e9cc;color:#24462c;border-color:#a9cda4}
 .portrait-actions .secondary-button{background:#f5d3df;color:#72384b;border-color:#dfb5c4}
-.portrait-stage{position:relative;min-width:0;height:clamp(410px,68vh,780px);isolation:isolate}
-.portrait-halo{position:absolute;inset:5% 2%;border-radius:50%;background:radial-gradient(ellipse,#eff8e9 0%,#d4e9ce 40%,#eddae540 72%,transparent 76%);filter:blur(16px);pointer-events:none;z-index:-1}
-.portrait-viewport{position:absolute;inset:0;overflow:hidden}
+.portrait-stage{position:relative;min-width:0;min-height:calc(100svh - 76px);align-self:stretch;isolation:isolate}
+.portrait-halo{position:absolute;inset:2% 2% 0;border-radius:50%;background:radial-gradient(ellipse,#eff8e9 0%,#d4e9ce 40%,#eddae540 72%,transparent 76%);filter:blur(16px);pointer-events:none;z-index:-1}
+.portrait-viewport{position:absolute;inset:0;overflow:hidden;display:flex;align-items:stretch;justify-content:center}
 .portrait-viewport>div{width:100%;height:100%}
 .portrait-viewport canvas{display:block;outline:none}
 .portrait-placeholder{display:grid;place-items:center;height:100%;text-align:center;color:#526457;font-size:14px}
 .portrait-loading{white-space:nowrap;background:#fff4f8d9;border:1px solid #dfbdc9;border-radius:100px;padding:10px 18px;color:#526457;font-size:12px}
-@media(min-width:1550px){.portrait-hero{padding-inline:max(8vw,calc((100vw - 1480px)/2))}}
-@media(max-width:900px){.portrait-hero{grid-template-columns:minmax(0,1fr);gap:0;min-height:calc(100svh - 76px);padding:28px 20px 42px;text-align:center}.portrait-stage{grid-row:1;height:clamp(300px,49svh,540px)}.portrait-copy h1{font-size:clamp(36px,7vw,62px);letter-spacing:-.045em;margin-bottom:24px}.portrait-actions{justify-content:center}.portrait-actions button{min-height:46px;font-size:13px;padding:12px 16px}}
+@media(min-width:1550px){.portrait-hero{padding-left:max(6vw,calc((100vw - 1640px)/2))}}
+@media(max-width:900px){.portrait-hero{grid-template-columns:minmax(0,1fr);gap:0;min-height:calc(100svh - 76px);padding:0;text-align:center}.portrait-copy{grid-row:1;padding:28px 20px 12px}.portrait-stage{grid-row:2;min-height:clamp(300px,58svh,620px)}.portrait-copy h1{font-size:clamp(36px,7vw,62px);letter-spacing:-.045em;margin-bottom:24px}.portrait-actions{justify-content:center}.portrait-actions button{min-height:46px;font-size:13px;padding:12px 16px}}
 @media(max-width:760px){.portrait-hero{min-height:calc(100svh - 65px)}}
 @media(max-width:380px){.portrait-actions{flex-direction:column;align-items:stretch}}
 @media(prefers-reduced-motion:reduce){.portrait-actions button{transition:none}.portrait-actions button:hover{transform:none}}
