@@ -8,6 +8,7 @@ import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {KTX2Loader} from 'three-stdlib';
 import * as THREE from 'three';
 import {smoothAngle,targetAngles,type PointerPose} from '@/lib/portrait-motion';
+import {makePortraitTag} from '@/lib/portrait-ear-tag';
 
 const decoders=new WeakMap<THREE.WebGLRenderer,KTX2Loader>();
 function decoderFor(gl:THREE.WebGLRenderer){
@@ -64,24 +65,48 @@ function preparePortrait(source:THREE.Object3D){
  front.normalize();
  const target=anchor.clone().addScaledVector(front,height*.09);
  target.y=Math.max(box.min.y+height*.66,Math.min(box.max.y-height*.09,anchor.y+height*.015));
- // Sample the actual front-most upper mesh, including ears and muzzle.
- // Use these points for screen-space framing rather than the full body bounds.
- const samples:THREE.Vector3[]=[];
+ // Prefer vertices influenced by the head/ear rig; do not fit the torso.
+ const samples:THREE.Vector3[]=[], rigSamples:THREE.Vector3[]=[];
+ const headBones=new Set<THREE.Object3D>();
+ head?.traverse(o=>headBones.add(o));
  const vertex=new THREE.Vector3();
  let foremost=-Infinity;
  model.traverse(o=>{
   if(!(o instanceof THREE.Mesh))return;
   const attr=o.geometry.getAttribute('position');if(!attr)return;
-  const stride=Math.max(1,Math.floor(attr.count/12000));
+  const si=o.geometry.getAttribute('skinIndex'),sw=o.geometry.getAttribute('skinWeight');
+  const stride=Math.max(1,Math.floor(attr.count/18000));
   for(let i=0;i<attr.count;i+=stride){
    o.getVertexPosition(i,vertex).applyMatrix4(o.matrixWorld);
-   if(vertex.y<box.min.y+height*.46)continue;
+   if(vertex.y<box.min.y+height*.42)continue;
    foremost=Math.max(foremost,vertex.dot(front));
-   samples.push(vertex.clone());
+   const point=vertex.clone();samples.push(point);
+   if(o instanceof THREE.SkinnedMesh&&si&&sw&&headBones.size){
+    const indices=[si.getX(i),si.getY(i),si.getZ(i),si.getW(i)];
+    const weights=[sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i)];
+    let influence=0;
+    for(let j=0;j<4;j++)if(headBones.has(o.skeleton.bones[indices[j]]))influence+=weights[j];
+    if(influence>=.5)rigSamples.push(point);
+   }
   }
  });
- const facePoints=samples.filter(p=>p.dot(front)>=foremost-height*.40);
- return {model,head,front,target,height,width,facePoints,rest:head?.quaternion.clone()};
+ const facePoints=rigSamples.length>40?rigSamples:samples.filter(p=>p.dot(front)>=foremost-height*.34);
+ const right=new THREE.Vector3().crossVectors(UP,front).normalize();
+ // Determine the ear span from the upper part of the actual head.
+ const headBox=new THREE.Box3().setFromPoints(facePoints);
+ const midX=anchor.dot(right);
+ const minY=headBox.isEmpty()?anchor.y-height*.2:headBox.min.y;
+ const maxY=headBox.isEmpty()?anchor.y+height*.12:headBox.max.y;
+ const faceHeight=Math.max(height*.19,maxY-minY);
+ const earZone=facePoints.filter(p=>p.y>=minY+faceHeight*.48);
+ const halfWidth=Math.max(height*.11,...earZone.map(p=>Math.abs(p.dot(right)-midX)));
+ const earPoints=earZone.filter(p=>p.dot(right)-midX>halfWidth*.54&&p.dot(right)-midX<halfWidth*.91);
+ const tagWidth=THREE.MathUtils.clamp(halfWidth*.36,height*.045,height*.085);
+ const tagHeight=tagWidth*1.38;
+ const earY=earPoints.length?earPoints.reduce((sum,p)=>sum+p.y,0)/earPoints.length:anchor.y;
+ const earFront=earPoints.length?Math.max(...earPoints.map(p=>p.dot(front))):anchor.dot(front);
+ const tagPosition=new THREE.Vector3().addScaledVector(right,midX+halfWidth*.73).addScaledVector(UP,earY-tagHeight*.30).addScaledVector(front,earFront+height*.012);
+ return {model,head,front,target,height,width,facePoints,right,anchor,minY,maxY,halfWidth,tagWidth,tagHeight,tagPosition,rest:head?.quaternion.clone()};
 }
 
 export default function CowPortraitModel({url,pointer,reducedMotion}:{url:string;pointer:RefObject<PointerPose>;reducedMotion:boolean}){
@@ -113,6 +138,53 @@ export default function CowPortraitModel({url,pointer,reducedMotion}:{url:string
    }
   });
  },[portrait,gl]);
+ // Only the portrait clone is customized. Other farm cattle retain their assets.
+ useEffect(()=>{
+  const {model,head,front,right,anchor,minY,maxY,halfWidth,height,tagWidth,tagHeight,tagPosition}=portrait;
+  model.updateMatrixWorld(true);
+  const originals:{mesh:THREE.Mesh;material:THREE.Material|THREE.Material[];copies:THREE.Material[]}[]=[];
+  model.traverse(o=>{
+   if(!(o instanceof THREE.Mesh))return;
+   const original=o.material;
+   const copies=(Array.isArray(original)?original:[original]).map(source=>{
+    const material=source.clone();
+    const matrix=o.matrixWorld.clone();
+    material.onBeforeCompile=shader=>{
+     shader.uniforms.uTagMatrix={value:matrix};
+     shader.uniforms.uTagAnchor={value:anchor};
+     shader.uniforms.uTagRight={value:right};
+     shader.uniforms.uTagFront={value:front};
+     shader.uniforms.uTagEarWidth={value:halfWidth};
+     shader.uniforms.uTagYMin={value:minY+(maxY-minY)*.25};
+     shader.uniforms.uTagYMax={value:maxY+height*.04};
+     shader.uniforms.uTagDepth={value:height*.34};
+     shader.vertexShader='uniform mat4 uTagMatrix; varying vec3 vTagRest;\n'+shader.vertexShader;
+     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvTagRest=(uTagMatrix*vec4(position,1.0)).xyz;');
+     shader.fragmentShader='uniform vec3 uTagAnchor; uniform vec3 uTagRight; uniform vec3 uTagFront; uniform float uTagEarWidth; uniform float uTagYMin; uniform float uTagYMax; uniform float uTagDepth; varying vec3 vTagRest;\n'+shader.fragmentShader;
+     shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+       vec3 tagRGB=diffuseColor.rgb;
+       vec3 tagRel=vTagRest-uTagAnchor;
+       bool earRegion=abs(dot(tagRel,uTagRight))>uTagEarWidth*0.28 && abs(dot(tagRel,uTagRight))<uTagEarWidth*1.25 && vTagRest.y>uTagYMin && vTagRest.y<uTagYMax && abs(dot(tagRel,uTagFront))<uTagDepth;
+       bool yellow=tagRGB.r>0.24 && tagRGB.g>0.12 && tagRGB.b<0.16 && tagRGB.r>tagRGB.b*2.5 && tagRGB.g>tagRGB.b*1.8 && tagRGB.g>tagRGB.r*0.38;
+       if(earRegion && yellow) discard;
+     `);
+    };
+    material.customProgramCacheKey=()=> 'dairysense-portrait-single-tag-v1';
+    material.needsUpdate=true;return material;
+   });
+   originals.push({mesh:o,material:original,copies});
+   o.material=Array.isArray(original)?copies:copies[0];
+  });
+  const accessory=makePortraitTag(tagWidth,tagHeight);
+  accessory.tag.position.copy(tagPosition);
+  accessory.tag.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,UP,front));
+  accessory.tag.updateMatrixWorld(true);
+  (head??model).attach(accessory.tag);
+  return ()=>{
+   accessory.tag.removeFromParent();accessory.dispose();
+   for(const item of originals){item.mesh.material=item.material;item.copies.forEach(m=>m.dispose());}
+  };
+ },[portrait]);
  useEffect(()=>{
   if(!(camera instanceof THREE.PerspectiveCamera))return;
   if(viewport.width<1||viewport.height<1)return;
@@ -120,7 +192,7 @@ export default function CowPortraitModel({url,pointer,reducedMotion}:{url:string
   const {target,front,height,width,facePoints}=portrait;
   // A longer portrait lens reduces the perspective exaggeration of the muzzle.
   // A restrained horizontal adjustment broadens the face without editing the rig.
-  const widthBoost=aspect<.7?1.08:1.15;
+  const widthBoost=1.0; // keep the real facial proportions
   const span=Math.max(height*.64,width*1.28/Math.max(.45,aspect));
   const distance=Math.max(height*2.8,span/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))+height*.45);
   camera.clearViewOffset();
@@ -143,13 +215,13 @@ export default function CowPortraitModel({url,pointer,reducedMotion}:{url:string
   const initial=measure();
   if(!initial.isEmpty()){
    const size=initial.getSize(new THREE.Vector2());
-   // Fit the widened ears and muzzle with room for cursor-driven rotation.
-   camera.zoom=THREE.MathUtils.clamp(Math.min(1.84/Math.max(.01,size.x*widthBoost),1.70/Math.max(.01,size.y)),.6,6);
+   // Fill the viewport with the face rather than the torso, preserving the ear margins.
+   camera.zoom=THREE.MathUtils.clamp(Math.min(1.88/Math.max(.01,size.x*widthBoost),1.86/Math.max(.01,size.y)),.6,10);
    camera.updateProjectionMatrix();
    const fitted=measure();
    if(!fitted.isEmpty()){
     const center=fitted.getCenter(new THREE.Vector2());
-    const desiredY=Math.min(.89-(fitted.max.y-center.y),.14);
+    const desiredY=Math.min(.94-(fitted.max.y-center.y),.02);
     const cropWidth=viewport.width/widthBoost;
     camera.setViewOffset(viewport.width,viewport.height,(viewport.width-cropWidth)/2+center.x*viewport.width/2,(desiredY-center.y)*viewport.height/2,cropWidth,viewport.height);
    }
