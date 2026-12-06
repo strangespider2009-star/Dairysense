@@ -193,3 +193,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:#8d4
 @media(max-width:380px){.portrait-actions{flex-direction:column;align-items:stretch}}
 @media(prefers-reduced-motion:reduce){.portrait-actions button{transition:none}.portrait-actions button:hover{transform:none}}
 @media print{.portrait-hero{display:none!important}}
+
+
+/* Landing-only illustrated mascot: large, face-only and resolution-independent. */
+.cartoon-landing .portrait-viewport{align-items:flex-end}
+.cartoon-landing .cartoon-cow-face{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;padding:12px 2.5% 0;pointer-events:none}
+.cartoon-landing .cartoon-cow-art{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 14px 16px #35473822)}
+.cartoon-landing .cartoon-cow-tilt{transform-box:fill-box;transform-origin:50% 50%;transform:translate(var(--cow-x,0px),var(--cow-y,0px)) rotate(var(--cow-tilt,0deg));transition:transform .42s cubic-bezier(.2,.75,.3,1)}
+.cartoon-landing .cartoon-cow-pupil{transform:translate(var(--cow-eye-x,0px),var(--cow-eye-y,0px));transition:transform .2s ease-out}
+.cartoon-landing .portrait-halo{background:radial-gradient(ellipse,#eaf5e4 0%,#d8ebd1 42%,#f4dce640 72%,transparent 78%)}
+@media(max-width:900px){.cartoon-landing .portrait-stage{min-height:clamp(300px,58svh,620px)}.cartoon-landing .cartoon-cow-face{padding:4px 3% 0}}
+@media(prefers-reduced-motion:reduce){.cartoon-landing .cartoon-cow-tilt,.cartoon-landing .cartoon-cow-pupil{transform:none;transition:none}}
