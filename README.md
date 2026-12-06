@@ -13,6 +13,19 @@ Interactive React/Next.js and Three.js dairy cattle digital twins with a Raspber
 - Local FastAPI backend with database records, REST ingestion, WebSockets and optional MQTT bridge
 - Raspberry Pi publisher sample with offline SQLite queue and explicit `--demo` flag
 
+
+## Interactive landing portrait
+
+The homepage uses the existing textured dairy-cow GLB as a close-up WebGL portrait, with pastel pink and sage lighting, a compact headline and two actions. The highest-detail available model is requested first; the alternate and stable assets are used if it fails. The model is framed from its detected head direction, and head-bone rotation follows a mouse or pen cursor with bounded, damped motion. Unrigged assets pivot about the portrait center instead. Leaving the page area or enabling reduced motion returns the portrait to neutral. Touch scrolling does not trigger tracking. The full-screen stable and its individual cattle remain available through the stable action.
+
+The visual resolution is device-dependent (renderer DPR is capped at 2 for performance). This is not a verified native 8K asset. Model appearance and rig compatibility should be checked in the deployed browser; if WebGL or all assets are unavailable, the two navigation actions remain usable.
+
+Run the portrait-motion unit tests on Node.js 22 or newer:
+
+```bash
+npm run test:portrait
+```
+
 ## Getting started
 
 Requires Node.js 20.9+ and Python 3.11+. To launch the frontend:
