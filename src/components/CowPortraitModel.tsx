@@ -148,11 +148,12 @@ export default function CowPortraitModel({url,pointer,reducedMotion}:{url:string
   const originals:{mesh:THREE.Mesh;material:THREE.Material|THREE.Material[];copies:THREE.Material[]}[]=[];
   model.traverse(o=>{
    if(!(o instanceof THREE.Mesh))return;
-   const original=o.material;
-   const copies=(Array.isArray(original)?original:[original]).map(source=>{
-    const material=source.clone();
+   const original:THREE.Material|THREE.Material[]=o.material;
+   const sources:THREE.Material[]=Array.isArray(original)?original:[original];
+   const copies:THREE.Material[]=sources.map((source:THREE.Material)=>{
+    const material:THREE.Material=source.clone();
     const matrix=o.matrixWorld.clone();
-    material.onBeforeCompile=shader=>{
+    material.onBeforeCompile=(shader:Parameters<THREE.Material['onBeforeCompile']>[0])=>{
      shader.uniforms.uTagMatrix={value:matrix};
      shader.uniforms.uTagAnchor={value:anchor};
      shader.uniforms.uTagRight={value:right};
