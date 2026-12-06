@@ -90,6 +90,13 @@ export default function CowPortraitModel({url,pointer,reducedMotion}:{url:string
  const viewport=useThree(s=>s.size);
  const {scene}=useGLTF(url,false,true,loader=>loader.setKTX2Loader(decoderFor(gl)));
  const portrait=useMemo(()=>preparePortrait(scene),[scene]);
+ const studio=useMemo(()=>{
+  const {front,target,height}=portrait;
+  const right=new THREE.Vector3().crossVectors(UP,front).normalize();
+  const aim=new THREE.Object3D();aim.position.copy(target);
+  const light=(forward:number,side:number,up:number)=>target.clone().addScaledVector(front,forward*height).addScaledVector(right,side*height).addScaledVector(UP,up*height);
+  return {aim,key:light(2.4,-1.5,2.1),fill:light(2,1.7,.6),rim:light(-1.2,.4,2)};
+ },[portrait]);
  const pivot=useRef<THREE.Group>(null);
  const angles=useRef({yaw:0,pitch:0});
  const scratch=useMemo(()=>({right:new THREE.Vector3(),yaw:new THREE.Quaternion(),pitch:new THREE.Quaternion(),delta:new THREE.Quaternion(),parent:new THREE.Quaternion(),local:new THREE.Quaternion()}),[]);
@@ -171,6 +178,11 @@ export default function CowPortraitModel({url,pointer,reducedMotion}:{url:string
    pivot.current.quaternion.copy(scratch.delta);
   }
  });
- if(portrait.head)return <primitive object={portrait.model}/>;
- return <group ref={pivot} position={portrait.target}><group position={portrait.target.clone().negate()}><primitive object={portrait.model}/></group></group>;
+ return <>
+  <primitive object={studio.aim}/>
+  <directionalLight position={studio.key} target={studio.aim} intensity={2.25} color="#fff5ed"/>
+  <directionalLight position={studio.fill} target={studio.aim} intensity={.85} color="#f5fbff"/>
+  <directionalLight position={studio.rim} target={studio.aim} intensity={1.15} color="#fff7ee"/>
+  {portrait.head?<primitive object={portrait.model}/>:<group ref={pivot} position={portrait.target}><group position={portrait.target.clone().negate()}><primitive object={portrait.model}/></group></group>}
+ </>;
 }
