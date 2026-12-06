@@ -14,13 +14,13 @@ Interactive React/Next.js and Three.js dairy cattle digital twins with a Raspber
 - Raspberry Pi publisher sample with offline SQLite queue and explicit `--demo` flag
 
 
-## Interactive landing portrait
+## Interactive landing mascot
 
-The homepage uses the existing textured dairy-cow GLB as a close-up WebGL portrait, with pastel pink and sage lighting, a compact headline and two actions. The highest-detail available model is requested first; the alternate and stable assets are used if it fails. The model is framed from its detected head direction, and head-bone rotation follows a mouse or pen cursor with bounded, damped motion. Unrigged assets pivot about the portrait center instead. Leaving the page area or enabling reduced motion returns the portrait to neutral. Touch scrolling does not trigger tracking. The full-screen stable and its individual cattle remain available through the stable action.
+The homepage uses a scalable SVG cartoon cow face, with no neck, torso or legs. Its soft pink and sage palette, single yellow RFID ear tag and Code 39 barcode (demo identifier DS001) are part of the illustration. The head and pupils respond gently to pointer movement through CSS transforms, return to neutral on pointer exit or window blur, and respect reduced-motion preferences. Touch scrolling is unaffected. The homepage does not require WebGL or a downloaded cow model.
 
-The visual resolution is device-dependent (renderer DPR is capped at 2 for performance). This is not a verified native 8K asset. Model appearance and rig compatibility should be checked in the deployed browser; if WebGL or all assets are unavailable, the two navigation actions remain usable.
+The virtual stable and individual cattle digital twins still use their original textured 3D GLB assets. Existing navigation, Hindi localization and the two homepage actions remain available. The previous 3D portrait implementation remains in the source tree but is no longer mounted on the homepage.
 
-Run the portrait-motion unit tests on Node.js 22 or newer:
+Run the shared pointer-motion unit tests on Node.js 22 or newer:
 
 ```bash
 npm run test:portrait
@@ -113,7 +113,7 @@ This is a preview—not a clinically validated mastitis diagnostic or medical de
 
 ## Indian dairy shed visualization
 
-The landing scene and virtual stable share a textured, open-sided Indian dairy-shed design: corrugated metal roofing, steel roof trusses, concrete posts, low brick walls, grooved concrete flooring, a central service aisle, raised side mangers with fodder, drainage details, water troughs, ceiling fans, milk cans and a shaded outdoor yard. These are illustrative visual features, inspired by [TNAU housing guidance](https://agritech.tnau.ac.in/animal_husbandry/animhus_cattle_housing.html) and [ICAR-CCARI cattle housing guidance](https://ccari.res.in/dss/cow.html), not an engineered building plan or an assessment of an actual farm.
+The virtual stable uses a textured, open-sided Indian dairy-shed design: corrugated metal roofing, steel roof trusses, concrete posts, low brick walls, grooved concrete flooring, a central service aisle, raised side mangers with fodder, drainage details, water troughs, ceiling fans, milk cans and a shaded outdoor yard. These are illustrative visual features, inspired by [TNAU housing guidance](https://agritech.tnau.ac.in/animal_husbandry/animhus_cattle_housing.html) and [ICAR-CCARI cattle housing guidance](https://ccari.res.in/dss/cow.html), not an engineered building plan or an assessment of an actual farm.
 
 Materials use deterministic local canvas textures, repeated texture sampling, anisotropic filtering and subtle surface bump mapping. Repeated structural details are instanced to reduce draw calls; device pixel ratio is capped at 2 for balance between sharpness and performance. Cattle remain individually selectable with existing RFID data and digital twin dashboards. Generic cow models are not exact breed-specific anatomical replicas; the buffalo stand-in is labelled as such.
 
