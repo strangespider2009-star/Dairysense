@@ -64,7 +64,24 @@ function preparePortrait(source:THREE.Object3D){
  front.normalize();
  const target=anchor.clone().addScaledVector(front,height*.09);
  target.y=Math.max(box.min.y+height*.66,Math.min(box.max.y-height*.09,anchor.y+height*.015));
- return {model,head,front,target,height,width,rest:head?.quaternion.clone()};
+ // Sample the actual front-most upper mesh, including ears and muzzle.
+ // Use these points for screen-space framing rather than the full body bounds.
+ const samples:THREE.Vector3[]=[];
+ const vertex=new THREE.Vector3();
+ let foremost=-Infinity;
+ model.traverse(o=>{
+  if(!(o instanceof THREE.Mesh))return;
+  const attr=o.geometry.getAttribute('position');if(!attr)return;
+  const stride=Math.max(1,Math.floor(attr.count/12000));
+  for(let i=0;i<attr.count;i+=stride){
+   o.getVertexPosition(i,vertex).applyMatrix4(o.matrixWorld);
+   if(vertex.y<box.min.y+height*.46)continue;
+   foremost=Math.max(foremost,vertex.dot(front));
+   samples.push(vertex.clone());
+  }
+ });
+ const facePoints=samples.filter(p=>p.dot(front)>=foremost-height*.40);
+ return {model,head,front,target,height,width,facePoints,rest:head?.quaternion.clone()};
 }
 
 export default function CowPortraitModel({url,pointer,reducedMotion}:{url:string;pointer:RefObject<PointerPose>;reducedMotion:boolean}){
@@ -91,15 +108,50 @@ export default function CowPortraitModel({url,pointer,reducedMotion}:{url:string
  },[portrait,gl]);
  useEffect(()=>{
   if(!(camera instanceof THREE.PerspectiveCamera))return;
-  const aspect=Math.max(.45,viewport.width/Math.max(1,viewport.height));
-  const {target,front,height,width}=portrait;
-  const span=Math.max(height*.64,width*1.28/aspect);
+  if(viewport.width<1||viewport.height<1)return;
+  const aspect=viewport.width/viewport.height;
+  const {target,front,height,width,facePoints}=portrait;
+  // Keep a safe lens distance from the muzzle; zoom optically rather than
+  // moving the near clipping plane through the animal.
+  const span=Math.max(height*.64,width*1.28/Math.max(.45,aspect));
   const distance=span/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))+height*.25;
+  camera.clearViewOffset();
+  camera.zoom=1;
   camera.position.copy(target).addScaledVector(front,distance).addScaledVector(UP,height*.035);
-  camera.near=Math.max(.01,height*.025);
+  camera.near=Math.max(.01,height*.015);
   camera.far=Math.max(20,height*20);
   camera.lookAt(target);
   camera.updateProjectionMatrix();
+  camera.updateMatrixWorld(true);
+  const measure=()=>{
+   const bounds=new THREE.Box2();
+   const p=new THREE.Vector3();
+   for(const point of facePoints){
+    p.copy(point).project(camera);
+    if(Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.z>=-1&&p.z<=1)bounds.expandByPoint(new THREE.Vector2(p.x,p.y));
+   }
+   return bounds;
+  };
+  const initial=measure();
+  if(!initial.isEmpty()){
+   const size=initial.getSize(new THREE.Vector2());
+   // Fill about 85% of the width or 80% of the height with the face.
+   // The remaining margin accommodates the cursor-driven ear/head movement.
+   camera.zoom=THREE.MathUtils.clamp(Math.min(1.72/Math.max(.01,size.x),1.60/Math.max(.01,size.y)),.6,3.5);
+   camera.updateProjectionMatrix();
+   const fitted=measure();
+   if(!fitted.isEmpty()){
+    const center=fitted.getCenter(new THREE.Vector2());
+    const top=fitted.max.y;
+    // Keep ears near the top and let the neck extend out of the bottom.
+    const desiredY=Math.min(.88-(top-center.y),.18);
+    camera.setViewOffset(viewport.width,viewport.height,center.x*viewport.width/2,(desiredY-center.y)*viewport.height/2,viewport.width,viewport.height);
+   }
+  }else{
+   camera.zoom=1.85;
+   camera.updateProjectionMatrix();
+  }
+  return ()=>{camera.clearViewOffset();camera.zoom=1;camera.updateProjectionMatrix();};
  },[camera,portrait,viewport.width,viewport.height]);
  useFrame((_,dt)=>{
   const desired=targetAngles(pointer.current,reducedMotion);
