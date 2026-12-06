@@ -1,0 +1,125 @@
+'use client';
+
+import {useEffect,useMemo,useRef} from 'react';
+import type {RefObject} from 'react';
+import {useFrame,useThree} from '@react-three/fiber';
+import {useGLTF} from '@react-three/drei';
+import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
+import {KTX2Loader} from 'three-stdlib';
+import * as THREE from 'three';
+import {smoothAngle,targetAngles,type PointerPose} from '@/lib/portrait-motion';
+
+const decoders=new WeakMap<THREE.WebGLRenderer,KTX2Loader>();
+function decoderFor(gl:THREE.WebGLRenderer){
+ let decoder=decoders.get(gl);
+ if(!decoder){decoder=new KTX2Loader().setTranscoderPath('/basis/').detectSupport(gl);decoders.set(gl,decoder);}
+ return decoder;
+}
+const UP=new THREE.Vector3(0,1,0);
+
+// A rigged full-cow asset is framed as a portrait rather than replacing it
+// with a flat photograph. Bone names vary across the two supported assets.
+function preparePortrait(source:THREE.Object3D){
+ const model=clone(source);
+ model.updateMatrixWorld(true);
+ const box=new THREE.Box3().setFromObject(model);
+ const center=box.getCenter(new THREE.Vector3());
+ const size=box.getSize(new THREE.Vector3());
+ const height=Math.max(size.y,.01);
+ const longX=size.x>size.z;
+ const width=Math.max(.35*height,Math.min(size.x,size.z));
+ const bones:THREE.Bone[]=[];
+ model.traverse(o=>{if(o instanceof THREE.Bone)bones.push(o);});
+ const candidates=bones.filter(b=>/head|skull/i.test(b.name)&&!/end|tip|eye|ear|jaw|horn/i.test(b.name));
+ const head=candidates.find(b=>/^(head|skull)$/i.test(b.name))??candidates[0];
+ const front=new THREE.Vector3();
+ const anchor=new THREE.Vector3();
+ if(head){
+  head.getWorldPosition(anchor);
+  front.copy(anchor).sub(center);front.y=0;
+ }else{
+  // Infer the head end from the distribution of upper-body mesh vertices.
+  // This is also useful for the unrigged alternate model.
+  let positive=0,negative=0;
+  const point=new THREE.Vector3();
+  const half=(longX?size.x:size.z)/2;
+  model.traverse(o=>{
+   if(!(o instanceof THREE.Mesh))return;
+   const attr=o.geometry.getAttribute('position');if(!attr)return;
+   const step=Math.max(1,Math.floor(attr.count/4000));
+   for(let i=0;i<attr.count;i+=step){
+    point.fromBufferAttribute(attr,i).applyMatrix4(o.matrixWorld);
+    if(point.y<box.min.y+height*.52)continue;
+    const delta=longX?point.x-center.x:point.z-center.z;
+    if(delta>half*.66)positive++;
+    if(delta<-half*.66)negative++;
+   }
+  });
+  const sign=positive>=negative?1:-1;
+  front.set(longX?sign:0,0,longX?0:sign);
+  anchor.copy(center).addScaledVector(front,half*.75);
+  anchor.y=box.min.y+height*.76;
+ }
+ if(front.lengthSq()<1e-6)front.set(longX?1:0,0,longX?0:1);
+ front.normalize();
+ const target=anchor.clone().addScaledVector(front,height*.09);
+ target.y=Math.max(box.min.y+height*.66,Math.min(box.max.y-height*.09,anchor.y+height*.015));
+ return {model,head,front,target,height,width,rest:head?.quaternion.clone()};
+}
+
+export default function CowPortraitModel({url,pointer,reducedMotion}:{url:string;pointer:RefObject<PointerPose>;reducedMotion:boolean}){
+ const gl=useThree(s=>s.gl);
+ const camera=useThree(s=>s.camera);
+ const viewport=useThree(s=>s.size);
+ const {scene}=useGLTF(url,false,true,loader=>loader.setKTX2Loader(decoderFor(gl)));
+ const portrait=useMemo(()=>preparePortrait(scene),[scene]);
+ const pivot=useRef<THREE.Group>(null);
+ const angles=useRef({yaw:0,pitch:0});
+ const scratch=useMemo(()=>({right:new THREE.Vector3(),yaw:new THREE.Quaternion(),pitch:new THREE.Quaternion(),delta:new THREE.Quaternion(),parent:new THREE.Quaternion(),local:new THREE.Quaternion()}),[]);
+ useEffect(()=>{
+  const {model}=portrait;
+  model.traverse(o=>{
+   if(!(o instanceof THREE.Mesh))return;
+   for(const material of Array.isArray(o.material)?o.material:[o.material]){
+    if(material instanceof THREE.MeshStandardMaterial){
+     for(const map of [material.map,material.normalMap,material.roughnessMap]){
+      if(map){map.anisotropy=Math.min(8,gl.capabilities.getMaxAnisotropy());map.needsUpdate=true;}
+     }
+    }
+   }
+  });
+ },[portrait,gl]);
+ useEffect(()=>{
+  if(!(camera instanceof THREE.PerspectiveCamera))return;
+  const aspect=Math.max(.45,viewport.width/Math.max(1,viewport.height));
+  const {target,front,height,width}=portrait;
+  const span=Math.max(height*.64,width*1.28/aspect);
+  const distance=span/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))+height*.25;
+  camera.position.copy(target).addScaledVector(front,distance).addScaledVector(UP,height*.035);
+  camera.near=Math.max(.01,height*.025);
+  camera.far=Math.max(20,height*20);
+  camera.lookAt(target);
+  camera.updateProjectionMatrix();
+ },[camera,portrait,viewport.width,viewport.height]);
+ useFrame((_,dt)=>{
+  const desired=targetAngles(pointer.current,reducedMotion);
+  const current=angles.current;
+  current.yaw=smoothAngle(current.yaw,desired.yaw,dt);
+  current.pitch=smoothAngle(current.pitch,desired.pitch,dt);
+  scratch.right.crossVectors(UP,portrait.front).normalize();
+  scratch.yaw.setFromAxisAngle(UP,current.yaw);
+  scratch.pitch.setFromAxisAngle(scratch.right,current.pitch);
+  scratch.delta.copy(scratch.yaw).multiply(scratch.pitch);
+  const {head,rest}=portrait;
+  if(head&&rest&&head.parent){
+   head.parent.getWorldQuaternion(scratch.parent);
+   scratch.local.copy(scratch.parent).invert().multiply(scratch.delta).multiply(scratch.parent);
+   head.quaternion.copy(scratch.local).multiply(rest);
+  }else if(pivot.current){
+   // An unrigged backup can still pivot subtly about the portrait center.
+   pivot.current.quaternion.copy(scratch.delta);
+  }
+ });
+ if(portrait.head)return <primitive object={portrait.model}/>;
+ return <group ref={pivot} position={portrait.target}><group position={portrait.target.clone().negate()}><primitive object={portrait.model}/></group></group>;
+}
