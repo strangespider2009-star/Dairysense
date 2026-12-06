@@ -106,7 +106,10 @@ function preparePortrait(source:THREE.Object3D){
  const earY=earPoints.length?earPoints.reduce((sum,p)=>sum+p.y,0)/earPoints.length:anchor.y;
  const earFront=earPoints.length?Math.max(...earPoints.map(p=>p.dot(front))):anchor.dot(front);
  const tagPosition=new THREE.Vector3().addScaledVector(right,midX+halfWidth*.73).addScaledVector(UP,earY-tagHeight*.30).addScaledVector(front,earFront+height*.012);
- return {model,head,front,target,height,width,facePoints,right,anchor,minY,maxY,halfWidth,tagWidth,tagHeight,tagPosition,rest:head?.quaternion.clone()};
+ // Keep the new tag inside the portrait crop along with the ears.
+ const framingPoints=facePoints.slice();
+ for(const x of [-.5,.5])for(const y of [-.5,.5])framingPoints.push(tagPosition.clone().addScaledVector(right,x*tagWidth).addScaledVector(UP,y*tagHeight));
+ return {model,head,front,target,height,width,facePoints:framingPoints,right,anchor,minY,maxY,halfWidth,tagWidth,tagHeight,tagPosition,rest:head?.quaternion.clone()};
 }
 
 export default function CowPortraitModel({url,pointer,reducedMotion}:{url:string;pointer:RefObject<PointerPose>;reducedMotion:boolean}){
@@ -191,7 +194,7 @@ export default function CowPortraitModel({url,pointer,reducedMotion}:{url:string
   const aspect=viewport.width/viewport.height;
   const {target,front,height,width,facePoints}=portrait;
   // A longer portrait lens reduces the perspective exaggeration of the muzzle.
-  // A restrained horizontal adjustment broadens the face without editing the rig.
+  // Preserve the native width-to-height ratio; the face is enlarged by cropping.
   const widthBoost=1.0; // keep the real facial proportions
   const span=Math.max(height*.64,width*1.28/Math.max(.45,aspect));
   const distance=Math.max(height*2.8,span/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))+height*.45);
