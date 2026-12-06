@@ -354,5 +354,10 @@
   "U": "थन",
   "M": "दूध",
   "R": "RFID",
-  "Generic cow visualization": "गाय का सामान्य 3D मॉडल"
+  "Generic cow visualization": "गाय का सामान्य 3D मॉडल",
+  "Healthier herds.": "स्वस्थ पशुधन।",
+  "Smarter dairy.": "स्मार्ट डेयरी।",
+  "Interactive 3D cow portrait": "इंटरैक्टिव 3D गाय का चित्र",
+  "Loading cow portrait…": "गाय का 3D मॉडल लोड हो रहा है…",
+  "3D cow portrait unavailable": "गाय का 3D मॉडल उपलब्ध नहीं है"
 }
